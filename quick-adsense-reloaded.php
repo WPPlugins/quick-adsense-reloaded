@@ -6,7 +6,7 @@
  * Description: Insert Google AdSense or any Ads code into your website. A fork of Quick AdSense
  * Author: Rene Hermenau, WP-Staging
  * Author URI: https://wordpress.org/plugins/quick-adsense-reloaded/
- * Version: 1.4.0
+ * Version: 1.4.1
  * Text Domain: quick-adsense-reloaded
  * Domain Path: languages
  * Credits: WP QUADS - Quick AdSense Reloaded is a fork of Quick AdSense
@@ -35,7 +35,7 @@ if( !defined( 'ABSPATH' ) )
 
 // Plugin version
 if( !defined( 'QUADS_VERSION' ) ) {
-    define( 'QUADS_VERSION', '1.4.0' );
+    define( 'QUADS_VERSION', '1.4.1' );
 }
 
 // Plugin name
@@ -60,9 +60,10 @@ $visibleContentAdsGlobal = 0; // Number of active ads which are shown in the_con
 $ad_count_custom = 0; // Number of active custom ads which are shown on the site
 $ad_count_widget = 0; // Number of active ads in widgets
 $AdsId = array(); // Array of active ad id's
-$adWidgets = 10; // number of widgets
-$numberAds = 10; // number of regular ads
-$AdsWidName = 'AdsWidget%d (WP QUADS)';
+$maxWidgets = 10; // number of widgets
+$maxAds = 10; // number of regular ads
+//$AdsWidName = 'AdsWidget%d (WP QUADS)';
+$AdsWidName = 'AdsWidget%d (Quick Adsense Reloaded)';
 
 
 if( !class_exists( 'QuickAdsenseReloaded' ) ) :
@@ -188,20 +189,20 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
 
             require_once QUADS_PLUGIN_DIR . 'includes/admin/settings/register-settings.php';
             $quads_options = quads_get_settings();
-            require_once QUADS_PLUGIN_DIR . 'includes/conditionals.php';
             require_once QUADS_PLUGIN_DIR . 'includes/post_types.php';
             require_once QUADS_PLUGIN_DIR . 'includes/user_roles.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/widgets.php';
             require_once QUADS_PLUGIN_DIR . 'includes/template-functions.php';
             require_once QUADS_PLUGIN_DIR . 'includes/class-quads-license-handler.php';
             require_once QUADS_PLUGIN_DIR . 'includes/logger.php';
             require_once QUADS_PLUGIN_DIR . 'includes/class-quads-html-elements.php';
-            require_once QUADS_PLUGIN_DIR . 'includes/widgets.php';
             require_once QUADS_PLUGIN_DIR . 'includes/shortcodes.php';
             require_once QUADS_PLUGIN_DIR . 'includes/api.php';
             require_once QUADS_PLUGIN_DIR . 'includes/render-ad-functions.php';
             require_once QUADS_PLUGIN_DIR . 'includes/scripts.php';
             require_once QUADS_PLUGIN_DIR . 'includes/automattic-amp-ad.php';
             require_once QUADS_PLUGIN_DIR . 'includes/helper-functions.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/conditionals.php'; // load it at the end to make sure all ads are counted
 
             if( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
                 require_once QUADS_PLUGIN_DIR . 'includes/admin/add-ons.php';
@@ -285,14 +286,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             }
             QuickAdsenseReloaded::during_activation();
         }
-        /**
-         * Deactivation function fires when the plugin is deactivated.
-         */
-        public static function deactivation() {
-            // Hook to plugin uninstall.
-            //register_uninstall_hook( $this, array('Freemius', '_uninstall_plugin_hook') );
-            wp_die('uninstall');
-        }
+
 
         /**
          * This function is fired from the activation method.
@@ -348,12 +342,6 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
  * @since 2.0.0
  * @return object The one true QuickAdsenseReloaded Instance
  */
-//function QUADS() {
-//    return QuickAdsenseReloaded::instance();
-//}
-//
-//// Get QUADS Running
-//QUADS();
 
 /**
  * Populate the $quads global with an instance of the QuickAdsenseReloaded class and return it.
@@ -384,30 +372,11 @@ register_activation_hook( __FILE__, array('QuickAdsenseReloaded', 'activation') 
 
 
 /**
- * The deactivation hook is called outside of the singleton because WordPress doesn't
- * register the call from within the class hence, needs to be called outside and the
- * function also needs to be static.
- */
-//register_deactivation_hook( __FILE__, array('QuickAdsenseReloaded', 'deactivation') );
-
-
-/**
  * Check if advanced settings are available
  * 
  * @return boolean
  */
-//function quads_is_advanced() {
-//    include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-//    //$plugin = 'wp-quads-pro/wp-quads-pro.php';
-//    $plugin = 'wp-quads-pro.php';
-//    //$plugin = plugin_dir_path( __FILE__ ) . basename( __FILE__ );
-//
-//    if( is_plugin_active( $plugin ) ) {
-//        return true;
-//    }
-//
-//    return false;
-//}
+
 
 function quads_is_advanced(){
     if (  function_exists( 'quads_is_active_pro' )){

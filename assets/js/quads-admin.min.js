@@ -1,6 +1,39 @@
 var strict;
 
+
 jQuery(document).ready(function ($) {
+    
+    // Inactive select fields are greyed out
+    $('.quads-assign').each(function(e){
+        if (!$(this).prop('checked')){
+            $(this).next('select').css('background-color', 'whitesmoke').css('color', '#939393');
+        }else {
+            $(this).next('select').css('background-color', 'white').css('color', 'black');
+        }
+    });
+    
+    $('.quads-assign').click(function(){
+        if (!$(this).prop('checked')){
+            $(this).next('select').css('background-color', 'whitesmoke').css('color', '#939393');
+        } else {
+            $(this).next('select').css('background-color', 'white').css('color', 'black');
+        }
+    });      
+    
+    // Check if submit button is visible than stick it to the bottom of the page
+    $(window).scroll(function() {
+        var elem = '#quads_tab_container .submit';
+        var top_of_element = $(elem).offset().top;
+        var bottom_of_element = $(elem).offset().top + $(elem).outerHeight(false);
+        var bottom_of_screen = $(window).scrollTop() + $(window).height();
+        if (bottom_of_screen > top_of_element){
+            // The element is visible, do something
+            $('#quads-submit-button').css('position', 'relative').css('bottom', '20px');
+        } else {
+            // The element is NOT visible, do something else
+            $('#quads-submit-button').css('position', 'fixed').css('bottom', '20px');
+            }
+    });
     
     // Activate chosen select boxes
     $(".quads-chosen-select").chosen({
@@ -34,12 +67,15 @@ jQuery(document).ready(function ($) {
 //    });
     
     /**
-     * Toggle Button Open All Ads
+     * Toggle Button | Open All Ads
      */
     $('#quads-open-toggle').click(function(){
-            if ($('#quads-open-toggle').html() == 'Open All Ads' ){
+        console.log($('#quads-open-toggle').html());
+
+        
+            if ($('#quads-open-toggle').text() === 'Open All Ads' ){
                 $('.quads-ad-toggle-container').show();
-                $('#quads-open-toggle').html('Close Tabs');
+                $('#quads-open-toggle').html('Close Ads');
             }else{
                 $('.quads-ad-toggle-container').hide();
                 $('#quads-open-toggle').html('Open All Ads');
@@ -386,7 +422,7 @@ jQuery(document).ready(function ($) {
     });
 
 
-    // Toggle between AdSense or Plain Text
+    // Toggle between AdSense or Plain Text option
     $(document).on('click', '.quads_adsense_type', function () {
 
         var parentContainerID = $(this).parents('.quads-ad-toggle-container').attr('id');
@@ -394,11 +430,15 @@ jQuery(document).ready(function ($) {
         if ($(this).val() === 'adsense') {
             $('#' + parentContainerID).children('textarea').hide();
             $('#' + parentContainerID).find('div.quads_adsense_code').show();
+            $('#' + parentContainerID).find('.quads-sizes').show();
+            $('#' + parentContainerID).find('.quads-sizes-container').css('clear',''); 
 
         }
         if ($(this).val() === 'plain_text') {
             $('#' + parentContainerID).children('textarea').show();
             $('#' + parentContainerID).children('div.quads_adsense_code').hide();
+            $('#' + parentContainerID).find('.quads-sizes').hide();
+            $('#' + parentContainerID).find('.quads-sizes-container').css('clear','both'); 
         }
     });
 

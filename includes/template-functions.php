@@ -84,11 +84,12 @@ function quads_get_visibility_quicktags_str ( $post_id = null ) {
  * @global arr $quads_options all plugin settings
  * @global int $visibleContentAds number of active content ads (reseted internally so we have to use a similar global below for external purposes: $visibleContentAdsGlobal)
  * @global arr $AdsId Whitespace trimmed array of ad codes
- * @global int $numberWidgets number of ad widgets
- * @global int $numberAds number of maximum available ads
+ * @global int $maxWidgets maximum number of ad widgets
+ * @global int $maxAds number of maximum available ads
  * @global string $AdsWidName name of widget
- * @global int $visibleContentAdsGlobal   number of active content ads
+ * @global int $visibleContentAdsGlobal  number of active content ads
  * @global int $visibleShortcodeAds number of active shortcode ads
+ * @global int $ad_count_widget number of active widget ads
  * @param string $content
  * 
  * @return string
@@ -97,7 +98,7 @@ function quads_get_visibility_quicktags_str ( $post_id = null ) {
  */
 
 function quads_process_content($content){
-    global $quads_options, $visibleContentAds, $AdsId, $numberWidgets, $numberAds, $AdsWidName, $visibleContentAdsGlobal, $visibleShortcodeAds;
+    global $quads_options, $visibleContentAds, $AdsId, $maxWidgets, $maxAds, $AdsWidName, $visibleContentAdsGlobal, $visibleShortcodeAds, $ad_count_widget;
         
         // Return original content if QUADS is not allowed
         if ( !quads_ad_is_allowed($content) ) {
@@ -107,22 +108,25 @@ function quads_process_content($content){
         // Maximum allowed ads 
         $maxAds = isset($quads_options['maxads']) ? $quads_options['maxads'] : 10;
 
+        // count active widget ads
 	if (strpos($content,'<!--OffWidget-->')===false) {
-		for($i=1;$i<=$numberWidgets;$i++) {
+		for($i=1;$i<=$maxWidgets;$i++) {
 			$wadsid = sanitize_title(str_replace(array('(',')'),'',sprintf($AdsWidName,$i))); 
-                        $maxAds -= (is_active_widget('', '',  $wadsid)) ? 1 : 0 ; 
+                        //$maxAds -= (is_active_widget('', '',  $wadsid)) ? 1 : 0 ;
+                        $ad_count_widget += (is_active_widget('', '',  $wadsid)) ? 1 : 0 ;
 		}
 	}
 
+
         // Return here if max visible ads are exceeded
-	if( $visibleContentAds+$visibleShortcodeAds >= $maxAds ) { // ShownAds === 0 or larger/equal than $maxAds
+	if( $visibleContentAds+$visibleShortcodeAds+$ad_count_widget >= $maxAds ) { // ShownAds === 0 or larger/equal than $maxAds
             $content = quads_clean_tags($content); 
             return $content; 
         };
 
         // Create array of valid id's
         if( count( $AdsId ) === 0 ) { //   
-            for ( $i = 1; $i <= $numberAds; $i++ ) {
+            for ( $i = 1; $i <= $maxAds; $i++ ) {
                 $tmp = isset($quads_options['ad' . $i]['code']) ? trim( $quads_options['ad' . $i]['code'] ) : '';
                 // id is valid if there is either the plain text field populated or the adsense ad slot and the ad client id
                 if( !empty( $tmp ) || (!empty($quads_options['ad' . $i]['g_data_ad_slot']) && !empty($quads_options['ad' . $i]['g_data_ad_client'] ) ) ) {
@@ -145,13 +149,14 @@ function quads_process_content($content){
 	$content = str_replace("<p></p>", "##QA-TP1##", $content);
         // Replace all <p>&nbsp;</p> tags with placeholder ##QA-TP2##
 	$content = str_replace("<p>&nbsp;</p>", "##QA-TP2##", $content);	
-	$offdef = (strpos($content,'<!--OffDef-->')!==false);
+	$off_default_ads = (strpos($content,'<!--OffDef-->')!==false);
         
-	if( !$offdef ) {
+	if( !$off_default_ads ) { // disabled default positioned ads
 
-		$AdsIdCus = array();
-		$cusads = 'CusAds'; 
-                $cusrnd = 'CusRnd';
+		$AdsIdCus = array(); // ids of used ads
+                
+                $cusrnd = 'CusRnd'; // placeholder string for random ad
+                $cusads = 'CusAds';  // placeholder string for custom ad spots
                 
                 $begn1 = isset($quads_options['pos1']['BegnAds']) ? true : false; 
                 $begn2 = isset($quads_options['pos1']['BegnRnd']) ? $quads_options['pos1']['BegnRnd'] : 0;
@@ -169,19 +174,20 @@ function quads_process_content($content){
                 $lapa2 = isset($quads_options['pos5']['LapaRnd'])? $quads_options['pos5']['LapaRnd'] : 0 ;	
                 
                
-		$rc=3;
-                $default = 5;
-		for($i=1;$i<=$rc;$i++) { 
 
-                        $key = $default +$i; // 6;7;8
+		$number = 3; // number of paragraph ads | default value 3. 
+                $default = 5; // Position. Let's start with id 5
+		for($i=1;$i<=$number;$i++) { 
+
+                        $key = $default +$i; // 6,7,8
                         
-                        $para1[$i] = isset($quads_options['pos' . $key]['Par'.$i .'Ads']) ? $quads_options['pos' . $key]['Par'.$i .'Ads'] : 0;
-                        $para2[$i] = isset($quads_options['pos' . $key]['Par'.$i .'Rnd']) ? $quads_options['pos' . $key]['Par'.$i .'Rnd'] : 0;	
-                        $para3[$i] = isset($quads_options['pos' . $key]['Par'.$i .'Nup']) ? $quads_options['pos' . $key]['Par'.$i .'Nup'] : 0;	
-                        $para4[$i] = isset($quads_options['pos' . $key]['Par'.$i .'Con']) ? $quads_options['pos' . $key]['Par'.$i .'Con'] : 0;
+                        $paragraph['status'][$i] = isset($quads_options['pos' . $key]['Par'.$i .'Ads']) ? $quads_options['pos' . $key]['Par'.$i .'Ads'] : 0; // Status - active | inactive
+                        $paragraph['id'][$i] = isset($quads_options['pos' . $key]['Par'.$i .'Rnd']) ? $quads_options['pos' . $key]['Par'.$i .'Rnd'] : 0; // Ad id	
+                        $paragraph['position'][$i] = isset($quads_options['pos' . $key]['Par'.$i .'Nup']) ? $quads_options['pos' . $key]['Par'.$i .'Nup'] : 0; // Paragraph No	
+                        $paragraph['end_post'][$i] = isset($quads_options['pos' . $key]['Par'.$i .'Con']) ? $quads_options['pos' . $key]['Par'.$i .'Con'] : 0; // End of post - yes | no
                         
 		}              
-                
+                // Position 9 Ad after Image
 		$imageActive    = isset($quads_options['pos9']['Img1Ads']) ? $quads_options['pos9']['Img1Ads'] : false;	
                 $imageAdNo      = isset($quads_options['pos9']['Img1Rnd']) ? $quads_options['pos9']['Img1Rnd'] : false;	
                 $imageNo        = isset($quads_options['pos9']['Img1Nup']) ? $quads_options['pos9']['Img1Nup'] : false; 
@@ -194,22 +200,58 @@ function quads_process_content($content){
 		if ( $lapa2 == 0 ) { $g1 = $cusrnd; } else { $g1 = $cusads.$lapa2; array_push($AdsIdCus, $lapa2); };
 		if ( $endi2 == 0 ) { $b2 = $cusrnd; } else { $b2 = $cusads.$endi2; array_push($AdsIdCus, $endi2); };
  
-		for($i=1;$i<=$rc;$i++) { 
-			if ( $para2[$i] == 0 ) { $b3[$i] = $cusrnd; 
-                        
+		for($i=1;$i<=$number;$i++) { 
+			if ( $paragraph['id'][$i] == 0 ) { 
+                            $paragraph[$i] = $cusrnd; 
                         } else { 
-                            $b3[$i] = $cusads.$para2[$i]; 
-                            array_push($AdsIdCus, $para2[$i]); 
+                            $paragraph[$i] = $cusads.$paragraph['id'][$i]; 
+                            array_push($AdsIdCus, $paragraph['id'][$i]); 
                             
                         };	
 		}
                 
-                // Check if image ad is random one
+                // Create the arguments for filter quads_filter_paragraphs
+                $quads_args = array (
+                                        'paragraph' => $paragraph,
+                                        'cusads' => $cusads,
+                                        'cusrnd' => $cusrnd,
+                                        'AdsIdCus' => $AdsIdCus,
+
+                        );
+
+                // Execute filter to add more paragraph ad spots
+                $quads_filtered = apply_filters('quads_filter_paragraphs', $quads_args);
+                
+                // The filtered arguments
+                $paragraph = $quads_filtered['paragraph'];
+                
+                // filtered list of ad spots
+                $AdsIdCus = $quads_filtered['AdsIdCus'];
+                
+                // Create paragraph ads
+                $number = 6;
+                //$number = 3;
+		for($i=$number;$i>=1;$i--) { 
+			if ( !empty($paragraph['status'][$i]) ){
+                            
+				$sch = "</p>";
+				$content = str_replace("</P>", $sch, $content);
+                                // paragraphs in content
+				$paragraphsArray = explode($sch, $content);
+				if ( (int)$paragraph['position'][$i] < count($paragraphsArray) ) {
+					$content = implode($sch, array_slice($paragraphsArray, 0, $paragraph['position'][$i])).$sch .'<!--'.$paragraph[$i].'-->'. implode($sch, array_slice($paragraphsArray, $paragraph['position'][$i]));
+				}	elseif ($paragraph['end_post'][$i]) {
+					$content = implode($sch, $paragraphsArray).'<!--'.$paragraph[$i].'-->';
+				}
+			}
+		}
+
+        // Check if image ad is random one
 		if ( $imageAdNo == 0 ) { 
-                    $b4 = $cusrnd;
+                    $imageAd = $cusrnd;
                     } else { 
-                        $b4 = $cusads.$imageAdNo; 
-                        array_push($AdsIdCus, $imageAdNo); 
+                        $imageAd = $cusads.$imageAdNo; 
+                        array_push($AdsIdCus, $imageAdNo);
                 };
                 
                 // Check if image ad is middle one
@@ -217,20 +259,20 @@ function quads_process_content($content){
 			if( substr_count(strtolower($content), '</p>')>=2 ) {
 				$sch = "</p>";
 				$content = str_replace("</P>", $sch, $content);
-				$arr = explode($sch, $content);			
+				$paragraphsArray = explode($sch, $content);			
 				$nn = 0; $mm = strlen($content)/2;
-				for($i=0;$i<count($arr);$i++) {
-					$nn += strlen($arr[$i]) + 4;
+				for($i=0;$i<count($paragraphsArray);$i++) {
+					$nn += strlen($paragraphsArray[$i]) + 4;
 					if($nn>$mm) {
-						if( ($mm - ($nn - strlen($arr[$i]))) > ($nn - $mm) && $i+1<count($arr) ) {
-							$arr[$i+1] = '<!--'.$m1.'-->'.$arr[$i+1];							
+						if( ($mm - ($nn - strlen($paragraphsArray[$i]))) > ($nn - $mm) && $i+1<count($paragraphsArray) ) {
+							$paragraphsArray[$i+1] = '<!--'.$m1.'-->'.$paragraphsArray[$i+1];							
 						} else {
-							$arr[$i] = '<!--'.$m1.'-->'.$arr[$i];
+							$paragraphsArray[$i] = '<!--'.$m1.'-->'.$paragraphsArray[$i];
 						}
 						break;
 					}
 				}
-				$content = implode($sch, $arr);
+				$content = implode($sch, $paragraphsArray);
 			}	
 		}
                 
@@ -250,23 +292,11 @@ function quads_process_content($content){
 		if( $lapa1 && strpos($content,'<!--OffBfLastPara-->')===false){
 			$sch = "<p>";
 			$content = str_replace("<P>", $sch, $content);
-			$arr = explode($sch, $content);
-			if ( count($arr) > 2 ) {
-				$content = implode($sch, array_slice($arr, 0, count($arr)-1)) .'<!--'.$g1.'-->'. $sch. $arr[count($arr)-1];
+			$paragraphsArray = explode($sch, $content);
+			if ( count($paragraphsArray) > 2 ) {
+				$content = implode($sch, array_slice($paragraphsArray, 0, count($paragraphsArray)-1)) .'<!--'.$g1.'-->'. $sch. $paragraphsArray[count($paragraphsArray)-1];
 			}
 		}
-		for($i=$rc;$i>=1;$i--) { 
-			if ( $para1[$i] ){
-				$sch = "</p>";
-				$content = str_replace("</P>", $sch, $content);
-				$arr = explode($sch, $content);
-				if ( (int)$para3[$i] < count($arr) ) {
-					$content = implode($sch, array_slice($arr, 0, $para3[$i])).$sch .'<!--'.$b3[$i].'-->'. implode($sch, array_slice($arr, $para3[$i]));
-				}	elseif ($para4[$i]) {
-					$content = implode($sch, $arr).'<!--'.$b3[$i].'-->';
-				}
-			}
-		}	
 
 		if ( $imageActive ){
 
@@ -279,26 +309,26 @@ function quads_process_content($content){
 			$content = str_replace("</A>", $atag, $content);
                         
                         // Start
-			$arr = explode($imgtag, $content);
-			if ( (int)$imageNo < count($arr) ) {
-				$arrImages = explode($delimiter, $arr[$imageNo]);
-				if ( count($arrImages) > 1 ) {
-					$tss = explode($caption, $arr[$imageNo]);
+			$paragraphsArray = explode($imgtag, $content);
+			if ( (int)$imageNo < count($paragraphsArray) ) {
+				$paragraphsArrayImages = explode($delimiter, $paragraphsArray[$imageNo]);
+				if ( count($paragraphsArrayImages) > 1 ) {
+					$tss = explode($caption, $paragraphsArray[$imageNo]);
 					$ccp = ( count($tss) > 1 ) ? strpos(strtolower($tss[0]),'[caption ')===false : false ;
-					$arrAtag = explode($atag, $arr[$imageNo]);
-					$cdu = ( count($arrAtag) > 1 ) ? strpos(strtolower($arrAtag[0]),'<a href')===false : false ;					
+					$paragraphsArrayAtag = explode($atag, $paragraphsArray[$imageNo]);
+					$cdu = ( count($paragraphsArrayAtag) > 1 ) ? strpos(strtolower($paragraphsArrayAtag[0]),'<a href')===false : false ;					
 					if ( $imageCaption && $ccp ) {
-						$arr[$imageNo] = implode($caption, array_slice($tss, 0, 1)).$caption. "\r\n".'<!--'.$b4.'-->'."\r\n". implode($caption, array_slice($tss, 1));
+						$paragraphsArray[$imageNo] = implode($caption, array_slice($tss, 0, 1)).$caption. "\r\n".'<!--'.$imageAd.'-->'."\r\n". implode($caption, array_slice($tss, 1));
 					}else if ( $cdu ) {
-						$arr[$imageNo] = implode($atag, array_slice($arrAtag, 0, 1)).$atag. "\r\n".'<!--'.$b4.'-->'."\r\n". implode($atag, array_slice($arrAtag, 1));
+						$paragraphsArray[$imageNo] = implode($atag, array_slice($paragraphsArrayAtag, 0, 1)).$atag. "\r\n".'<!--'.$imageAd.'-->'."\r\n". implode($atag, array_slice($paragraphsArrayAtag, 1));
 					}else{
-						$arr[$imageNo] = implode($delimiter, array_slice($arrImages, 0, 1)).$delimiter. "\r\n".'<!--'.$b4.'-->'."\r\n". implode($delimiter, array_slice($arrImages, 1));
+						$paragraphsArray[$imageNo] = implode($delimiter, array_slice($paragraphsArrayImages, 0, 1)).$delimiter. "\r\n".'<!--'.$imageAd.'-->'."\r\n". implode($delimiter, array_slice($paragraphsArrayImages, 1));
 					}
 				}
-				$content = implode($imgtag, $arr);
+				$content = implode($imgtag, $paragraphsArray);
 			}	
 		}		
-	}
+	} // end disabled default positioned ads
 	
 	/* 
          * Tidy up content
@@ -308,16 +338,17 @@ function quads_process_content($content){
 
 	
 	/* 
-         * Replace Beginning/Middle/End Ads1-10
+         * Replace Beginning/Middle/End/Paragraph Ads1-10
          */
 
-            if( !$offdef ) {
+            if( !$off_default_ads ) { // disabled default ads
 		for( $i=1; $i<=count($AdsIdCus); $i++ ) {
 
                     if( strpos($content,'<!--'.$cusads.$AdsIdCus[$i-1].'-->')!==false && in_array($AdsIdCus[$i-1], $AdsId)) {
 
                             $content = quads_replace_ads( $content, $cusads.$AdsIdCus[$i-1], $AdsIdCus[$i-1] ); 
-                            $AdsId = quads_del_element($AdsId, array_search($AdsIdCus[$i-1], $AdsId)) ;
+                            // Comment this to allow the use of the same ad on several ad spots
+                            //$AdsId = quads_del_element($AdsId, array_search($AdsIdCus[$i-1], $AdsId)) ;
                             $visibleContentAds += 1;
 
                             quads_set_ad_count_content();
@@ -351,8 +382,8 @@ function quads_process_content($content){
 	
        
 
-	/* ... Replace Beginning/Middle/End random Ads ... */
-    if( !$offdef ) {
+    /* ... Replace Beginning/Middle/End random Ads ... */
+    if( !$off_default_ads ) {
         if( strpos($content, '<!--'.$cusrnd.'-->')!==false && is_singular() ) {
 		$tcx = count($AdsId);
 		$tcy = substr_count($content, '<!--'.$cusrnd.'-->');
@@ -461,19 +492,19 @@ function quads_clean_tags($content, $trimonly = false) {
  * 
  * @global type $quads_options
  * @param string $content
- * @param string $nme Quicktag
+ * @param string $quicktag Quicktag
  * @param string $id id of the ad
  * @return type
  */
-function quads_replace_ads($content, $nme, $id) {
+function quads_replace_ads($content, $quicktag, $id) {
     	global $quads_options;
    
 
-	if( strpos($content,'<!--'.$nme.'-->')===false ) { 
+	if( strpos($content,'<!--'.$quicktag.'-->')===false ) { 
             return $content; 
         }	
 	if ($id != -1) {
-		$arr = array(
+		$paragraphsArray = array(
 			'float:left;margin:%1$dpx %1$dpx %1$dpx 0;',
 			'float:none;margin:%1$dpx 0 %1$dpx 0;text-align:center;',
 			'float:right;margin:%1$dpx 0 %1$dpx %1$dpx;',
@@ -481,7 +512,7 @@ function quads_replace_ads($content, $nme, $id) {
                 
 		$adsalign = $quads_options['ad' . $id]['align'];
 		$adsmargin = isset($quads_options['ad' . $id]['margin']) ? $quads_options['ad' . $id]['margin'] : '3'; // default
-                $margin = sprintf($arr[(int)$adsalign], $adsmargin);
+                $margin = sprintf($paragraphsArray[(int)$adsalign], $adsmargin);
                 
                 // Do not create any inline style on AMP site
 		$style = !quads_is_amp_endpoint() ? apply_filters ('quads_filter_margins', $margin, 'ad'.$id ) : '';
@@ -496,7 +527,7 @@ function quads_replace_ads($content, $nme, $id) {
 	} else {
 		$adscode ='';
 	}	
-	$cont = explode('<!--'.$nme.'-->', $content, 2);
+	$cont = explode('<!--'.$quicktag.'-->', $content, 2);
         
 	return $cont[0].$adscode.$cont[1];
 }
@@ -504,15 +535,15 @@ function quads_replace_ads($content, $nme, $id) {
 /**
  * Remove element from array
  * 
- * @param array $array
+ * @param array $paragraphsArrayay
  * @param int $idx key to remove from array
  * @return array
  */
-function quads_del_element($array, $idx) {
+function quads_del_element($paragraphsArrayay, $idx) {
   $copy = array();
-	for( $i=0; $i<count($array) ;$i++) {
+	for( $i=0; $i<count($paragraphsArrayay) ;$i++) {
 		if ( $idx != $i ) {
-			array_push($copy, $array[$i]);
+			array_push($copy, $paragraphsArrayay[$i]);
 		}
 	}	
   return $copy;
