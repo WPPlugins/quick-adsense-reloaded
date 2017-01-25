@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.7.1
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -129,26 +129,33 @@ Alternative Installation:
 
 == Changelog == 
 
-
-= 1.4.2 =
+= 1.4.3 =
 * New: Add filter to add 3 more paragraph AdSense ads placed with WP QUADS PRO
+* New: Add ad health and checking function to detect if there are error in adsense settings
 * New: Support link to troubleshooting guide if AdSense ads are not shown
 * New: Add floating Save Settings button
 * New: Grey out unused AdSense ad spots in general settings
 * New: Tested up to Wordpress 4.7.1
 * New: Use up to 20 maximum AdSense ads on one page from a collection of 10 different ads
 * New: Allow the use of the same ad on several different ad positions at the same time
+* New: Complete rewrite of the main processing function for easier maintanance
 
-* Fix: Check if WP QUADS PRO is installed was very slow
+* Fix: Settings are lost after updating when db option quads_version is empty
 * Fix: AdSense option Hide on device X condition not working width shortcode [quads]
 * Fix: Rewrite admin html and css for a more robust structure to prevent to be overwritten by other plugin devs who think its cool to load their css stuff all over the admin area
 * Fix: Button Open All Ads only works on second click
 * Fix: Hide Sizing Options when ad type is not AdSense
+* Fix: Meta Box option "Hide all ads" is not hiding custom created ads with commercial themes like bimber.
 
-* Tweak: Remove deprecated code lines and move relevant functons to api.php
+* Tweak: Enable quicktags button per default on first time installation
+* Tweak: Performance update. Uses less ressources
+
+
+= 1.4.2 =
+* Skiped internally
 
 = 1.4.1 = 
-* Skip internally
+* Skiped internally
 
 = 1.4.0 =
 * New: Add poll when AdSense plugin is deactivated
@@ -374,5 +381,5 @@ Alternative Installation:
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-1.3.1 Smaller, Faster, Quicker, Better - WP QUADS<a href="https://wordpress.org/plugins/quick-adsense-reloaded/changelog/" style="color:white;text-decoration: underline;">Complete changelog! </a>
+= 1.4.3 =
+1.4.3 This new version brings a ton of improvements and small fixes - WP QUADS<a href="https://wordpress.org/plugins/quick-adsense-reloaded/changelog/" style="color:white;text-decoration: underline;">Complete changelog! </a>

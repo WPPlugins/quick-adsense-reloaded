@@ -6,7 +6,7 @@
  * Description: Insert Google AdSense or any Ads code into your website. A fork of Quick AdSense
  * Author: Rene Hermenau, WP-Staging
  * Author URI: https://wordpress.org/plugins/quick-adsense-reloaded/
- * Version: 1.4.2
+ * Version: 1.4.3
  * Text Domain: quick-adsense-reloaded
  * Domain Path: languages
  * Credits: WP QUADS - Quick AdSense Reloaded is a fork of Quick AdSense
@@ -35,7 +35,7 @@ if( !defined( 'ABSPATH' ) )
 
 // Plugin version
 if( !defined( 'QUADS_VERSION' ) ) {
-    define( 'QUADS_VERSION', '1.4.2' );
+    define( 'QUADS_VERSION', '1.4.3' );
 }
 
 // Plugin name
@@ -61,9 +61,9 @@ $ad_count_custom = 0; // Number of active custom ads which are shown on the site
 $ad_count_widget = 0; // Number of active ads in widgets
 $AdsId = array(); // Array of active ad id's
 $maxWidgets = 10; // number of widgets
-$maxAds = 10; // number of regular ads
+//$maxAds = 10; // number of regular ads
 //$AdsWidName = 'AdsWidget%d (WP QUADS)';
-$AdsWidName = 'AdsWidget%d (Quick Adsense Reloaded)';
+//$AdsWidName = 'AdsWidget%d (Quick Adsense Reloaded)';
 
 
 if( !class_exists( 'QuickAdsenseReloaded' ) ) :
@@ -202,7 +202,8 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             require_once QUADS_PLUGIN_DIR . 'includes/scripts.php';
             require_once QUADS_PLUGIN_DIR . 'includes/automattic-amp-ad.php';
             require_once QUADS_PLUGIN_DIR . 'includes/helper-functions.php';
-            require_once QUADS_PLUGIN_DIR . 'includes/conditionals.php'; // load it at the end to make sure all ads are counted
+            require_once QUADS_PLUGIN_DIR . 'includes/conditionals.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/frontend-checks.php';
 
             if( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
                 require_once QUADS_PLUGIN_DIR . 'includes/admin/add-ons.php';
@@ -302,19 +303,22 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             $current_version = get_option( 'quads_version' );
             if( $current_version ) {
                 update_option( 'quads_version_upgraded_from', $current_version );
-            } else {
-                // First time installation
+            } 
+            // First time installation
+            // Get all settings and update them only if they are empty
+            $quads_options = get_option('quads_settings');
+            if(!$quads_options) {
                 $quads_options['post_types'] = array('post', 'page');
                 $quads_options['visibility']['AppHome'] = "1";
                 $quads_options['visibility']['AppCate'] = "1";
                 $quads_options['visibility']['AppArch'] = "1";
                 $quads_options['visibility']['AppTags'] = "1";
+                $quads_options['quicktags']['QckTags'] = "1";
                 
                 update_option('quads_settings', $quads_options);
             }
 
             // Update the current version
-            // Its done from the upgrade-functions.php routine
             //update_option( 'quads_version', QUADS_VERSION );
 
             // Add plugin installation date and variable for rating div
