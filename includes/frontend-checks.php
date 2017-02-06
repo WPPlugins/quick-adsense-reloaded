@@ -192,7 +192,7 @@ function quads_add_admin_bar_menu( $wp_admin_bar ) {
     $wp_admin_bar->add_node( array(
         'parent' => 'quads_ad_check',
         'id' => 'quads_ad_check_highlight_ads',
-        'title' => sprintf( '<label><input id="quads_highlight_ads_checkbox" type="checkbox"> %s</label>', __( 'highlight ads', 'quick-adsense-reloaded' ) )
+        'title' => sprintf( '<label><input id="quads_highlight_ads_checkbox" type="checkbox"> %s</label>', __( 'Show Adverts', 'quick-adsense-reloaded' ) )
     ) );
 }
 
@@ -216,7 +216,7 @@ function quads_check_the_content_filter( $content ) {
 function quads_check_adblocker() {
     ?>
     <!--noptimize--><style>.quads-hidden { display: none; } .quads-adminbar-is-warnings { background: #ef4000 ! important; color: #fff !important; }
-        .quads-highlight-ads { outline:6px solid #83c11f !important; }</style>
+        .quads-highlight-ads { outline:6px solid #83c11f !important; }#wp-admin-bar-quads_ad_check_highlight_ads label {color:#b4b9be !important;}</style>
     <script type="text/javascript" src="<?php echo QUADS_PLUGIN_URL . 'assets/js/ads.js' ?>"></script>
     <script>
         (function (d, w) {
