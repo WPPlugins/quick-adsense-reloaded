@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.7.2
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -128,6 +128,11 @@ Alternative Installation:
 
 
 == Changelog == 
+
+= 1.4.6 =
+* New: Theme API for custom theme integration of AdSense ads supports margin and alignment options now
+* New: Create WP QUADS admin menue logo
+* Fix: Admin warning if no adsense spots are activated is not working properly
 
 = 1.4.5 =
 * New: Add new option to hide AMP ads on certain posts with WP QUADS PRO
