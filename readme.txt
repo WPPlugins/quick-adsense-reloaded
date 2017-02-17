@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.7.2
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -128,6 +128,9 @@ Alternative Installation:
 
 
 == Changelog == 
+
+= 1.4.7 =
+* Fix: Not all quicktag generated adsense ads are shown if no default ads are used
 
 = 1.4.6 =
 * New: Theme API for custom theme integration of AdSense ads supports margin and alignment options now
