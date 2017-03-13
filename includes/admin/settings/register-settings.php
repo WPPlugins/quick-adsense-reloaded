@@ -156,6 +156,7 @@ function quads_get_registered_settings() {
                     18 => '18',
                     19 => '19',
                     20 => '20',
+                    100 => 'Unlimited',
                 ),
             ),
             array(
@@ -205,70 +206,70 @@ function quads_get_registered_settings() {
             ),
             array(
                 'id' => 'ad1',
-                'name' => __( 'AD 1', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 1', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="1"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="1"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad2',
-                'name' => __( 'AD 2', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 2', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="2"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="2"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad3',
-                'name' => __( 'AD 3', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 3', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="3"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="3"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad4',
-                'name' => __( 'AD 4', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 4', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="4"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="4"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad5',
-                'name' => __( 'AD 5', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 5', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="5"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="5"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad6',
-                'name' => __( 'AD 6', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 6', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="6"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="6"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad7',
-                'name' => __( 'AD 7', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 7', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="7"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="7"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad8',
-                'name' => __( 'AD 8', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 8', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="8"] </strong></br>PHP: <strong>echo do_shortcode(\'[quads id="8"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad9',
-                'name' => __( 'AD 9', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 9', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="9"] </strong></br>Function: <strong>echo do_shortcode(\'[quads id="9"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
             ),
             array(
                 'id' => 'ad10',
-                'name' => __( 'AD 10', 'quick-adsense-reloaded' ),
+                'name' => __( 'Ad 10', 'quick-adsense-reloaded' ),
                 'desc' => __( 'Shortcode: <strong>[quads id="10"] </strong></br>PHP <strong>echo do_shortcode(\'[quads id="10"]\');</strong>', 'quick-adsense-reloaded' ),
                 'type' => 'adsense_code',
                 'options' => quads_get_alignment(),
@@ -283,70 +284,70 @@ function quads_get_registered_settings() {
                 'id' => 'ad1_widget',
                 'name' => __( 'Ad widget 1', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad2_widget' => array(
                 'id' => 'ad2_widget',
                 'name' => __( 'Ad widget 2', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad3_widget' => array(
                 'id' => 'ad3_widget',
                 'name' => __( 'Ad widget 3', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad4_widget' => array(
                 'id' => 'ad4_widget',
                 'name' => __( 'Ad widget 4', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad5_widget' => array(
                 'id' => 'ad5_widget',
                 'name' => __( 'Ad widget 5', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad6_widget' => array(
                 'id' => 'ad6_widget',
                 'name' => __( 'Ad widget 6', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad7_widget' => array(
                 'id' => 'ad7_widget',
                 'name' => __( 'Ad widget 7', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad8_widget' => array(
                 'id' => 'ad8_widget',
                 'name' => __( 'Ad widget 8', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad9_widget' => array(
                 'id' => 'ad9_widget',
                 'name' => __( 'Ad widget 9', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             'ad10_widget' => array(
                 'id' => 'ad10_widget',
                 'name' => __( 'Ad widget 10', 'quick-adsense-reloaded' ),
                 'desc' => __( '', 'quick-adsense-reloaded' ),
-                'type' => 'adsense_code',
+                'type' => 'adsense_widget',
                 'size' => 4
             ),
             array(
@@ -1409,19 +1410,20 @@ function quads_log_permissions() {
  */
 function quads_get_ads() {
     global $quads_options;
+    
 
     $ads = array(
         0 => __( 'Random Ads', 'quick-adsense-reloaded' ),
-        1 => 'ad1',
-        2 => 'ad2',
-        3 => 'ad3',
-        4 => 'ad4',
-        5 => 'ad5',
-        6 => 'ad6',
-        7 => 'ad7',
-        8 => 'ad8',
-        9 => 'ad9',
-        10 => 'ad10'
+        1 => isset( $quads_options['ad1']['label'] ) ? $quads_options['ad1']['label'] : 'ad1',
+        2 => isset( $quads_options['ad2']['label'] ) ? $quads_options['ad2']['label'] : 'ad2',
+        3 => isset( $quads_options['ad3']['label'] ) ? $quads_options['ad3']['label'] : 'ad3',
+        4 => isset( $quads_options['ad4']['label'] ) ? $quads_options['ad4']['label'] : 'ad4',
+        5 => isset( $quads_options['ad5']['label'] ) ? $quads_options['ad5']['label'] : 'ad5',
+        6 => isset( $quads_options['ad6']['label'] ) ? $quads_options['ad6']['label'] : 'ad6',
+        7 => isset( $quads_options['ad7']['label'] ) ? $quads_options['ad7']['label'] : 'ad7',
+        8 => isset( $quads_options['ad8']['label'] ) ? $quads_options['ad8']['label'] : 'ad8',
+        9 => isset( $quads_options['ad9']['label'] ) ? $quads_options['ad9']['label'] : 'ad9',
+        10 => isset( $quads_options['ad10']['label'] ) ? $quads_options['ad10']['label'] : 'ad10',
     );
     return $ads;
 }
@@ -1599,7 +1601,9 @@ function quads_quicktags_callback( $args ) {
 function quads_adsense_code_callback( $args ) {
     global $quads_options;
     
-    $name = empty($args['name']) ? '' : $args['name'];
+    $new_label = isset( $quads_options[$args['id']]['label'] ) ? $quads_options[$args['id']]['label'] : '';
+    
+    $label = !empty($new_label) ? $new_label : $args['name'];
 
     $code = isset( $quads_options[$args['id']]['code'] ) ? $quads_options[$args['id']]['code'] : '';
 
@@ -1612,12 +1616,125 @@ function quads_adsense_code_callback( $args ) {
     $g_data_ad_width = isset( $quads_options[$args['id']]['g_data_ad_width'] ) ? $quads_options[$args['id']]['g_data_ad_width'] : '';
     
     $g_data_ad_height = isset( $quads_options[$args['id']]['g_data_ad_height'] ) ? $quads_options[$args['id']]['g_data_ad_height'] : '';
+        
+    //$label = !empty($new_label) ? $new_label : 
     
     // Create a shorter var to make HTML cleaner
     $id = $args['id'];
     ?>
     <div class="quads-ad-toggle-header quads-box-close" data-box-id="quads-toggle<?php echo $id; ?>">
-        <div class="quads-toogle-title"><?php echo $name; ?></div>
+        <div class="quads-toogle-title"><span contenteditable="true" id="quads-ad-label-<?php echo $id; ?>"><?php echo $label; ?></span><input type="hidden" class="quads-input-label" id="" name="quads_settings[<?php echo $id; ?>][label]" value="<?php echo $new_label;?>"></div>
+        <a class="quads-toggle" data-box-id="quads-toggle<?php echo $id; ?>" href="#"><div class="quads-close-open-icon"></div></a>
+    </div>
+    <div class="quads-ad-toggle-container" id="quads-toggle<?php echo $id; ?>" style="display:none;">
+        <div>
+            <?php
+            $args_ad_type = array(
+                'id' => 'ad_type',
+                'name' => 'Type',
+                'desc' => '',
+                'std' => 'plain_text',
+                'options' => array(
+                    'adsense' => 'AdSense',
+                    'plain_text' => 'Plain Text / HTML / JS'
+                )
+            );
+            echo quads_adtype_callback($id, $args_ad_type);
+            ?>
+        </div>
+            <textarea style="vertical-align:top;margin-right:20px;" class="large-text quads-textarea" cols="50" rows="10" id="quads_settings[<?php echo $id; ?>][code]" name="quads_settings[<?php echo $id; ?>][code]"><?php echo esc_textarea( stripslashes( $code ) ); ?></textarea><label for="quads_settings[ <?php echo $id; ?> ][code]"> <?php echo $args['desc']; ?></label>
+            <br>
+        <div class="quads_adsense_code">
+            <input type="button" style="vertical-align:inherit;" class="button button-primary quads-add-adsense" value="Copy / Paste AdSense Code"> <span>or add Ad Slot ID & Publisher ID manually below:</span>
+            <br />
+             <?php //echo __('Generate Ad Slot & Publisher ID automatically from your adsense code', 'quick-adsense-reloaded')?>
+            <label class="quads-label-left" for="quads_settings[<?php echo $id; ?>][g_data_ad_slot]">Ad Slot ID </label><input type="text" class="quads-medium-size quads-bggrey" id="quads_settings[<?php echo $id; ?>][g_data_ad_slot]" name="quads_settings[<?php echo $id; ?>][g_data_ad_slot]" value="<?php echo $g_data_ad_slot; ?>">
+            <label for="quads_settings[<?php echo $id; ?>][g_data_ad_client]">Publisher ID</label><input type="text" id="quads_settings[<?php echo $id; ?>][g_data_ad_client]" class="medium-text quads-bggrey" name="quads_settings[<?php echo $id; ?>][g_data_ad_client]" value="<?php echo $g_data_ad_client; ?>">
+            <br />
+            <?php
+            $args_adsense_type = array(
+                'id' => 'adsense_type',
+                'name' => 'Type',
+                'desc' => 'Type',
+                'options' => array(
+                    'normal' => 'Fixed Size',
+                    'responsive' => 'Responsive'
+                )
+            );
+            echo quads_adense_select_callback($id, $args_adsense_type);
+            ?>
+            <?php if ( !quads_is_advanced()) {?>
+            <span class="quads-pro-notice" style="display:block;margin-top:20px;"><?php echo sprintf(__('Install <a href="%s" target="_blank">WP QUADS PRO</a> to fully support AdSense Responsive ads.', 'quick-adsense-reloaded'),'http://wpquads.com/?utm_campaign=overlay&utm_source=free-plugin&utm_medium=admin')?></span>
+            <?php } ?>
+            <br />
+            <label class="quads-label-left quads-type-normal" for="quads_settings[<?php echo $id; ?>][g_data_ad_width]">Width </label><input type="number" step="1" id="quads_settings[<?php echo $id; ?>][g_data_ad_width]" name="quads_settings[<?php echo $id; ?>][g_data_ad_width]" class="small-text quads-type-normal" value="<?php echo $g_data_ad_width; ?>">
+            <label class="quads-type-normal" for="quads_settings[<?php echo $id; ?>][g_data_ad_height]">Height </label><input type="number" step="1" id="quads_settings[<?php echo $id; ?>][g_data_ad_height]" name="quads_settings[<?php echo $id; ?>][g_data_ad_height]" class="small-text quads-type-normal" value="<?php echo $g_data_ad_height; ?>">
+        </div>
+        <div class="quads-style">
+            <h3>Layout</h3>
+            <?php
+            $args_ad_position = array(
+                'id' => 'align',
+                'name' => 'align',
+                'desc' => 'align',
+                'std' => '3',
+                'options' => array(
+                    '3' => 'Default',
+                    '0' => 'Left',
+                    '1' => 'Center',
+                    '2' => 'Right'
+                )
+            );
+            echo quads_adposition_callback($id, $args_ad_position);
+            // if WP QUADS PRO is installed and version number is higher or equal 1.2.7 show the new margin settings
+            if (  !quads_is_advanced_1_2_7() ){
+            ?> 
+            
+            <br />
+            <label class="quads-label-left" for="quads_settings[<?php echo $id; ?>][margin]"><?php _e( 'Margin', 'quick-adsense-reloaded' );?></label>
+            <input type="number" step="1" max="" min="" class="small-text" id="quads_settings[<?php echo $id; ?>][margin]" name="quads_settings[<?php echo $id; ?>][margin]" value="<?php echo esc_attr( stripslashes( $margin ) ); ?>"/>px
+            <?php } echo apply_filters('quads_render_margin', '', $id); ?>
+        </div>
+        <?php 
+        echo apply_filters( 'quads_advanced_settings', '', $id ); 
+        echo quads_pro_overlay();
+        ?>
+    </div>
+<?php
+}
+/**
+ * AdSense Code Widget Callback
+ *
+ * Renders adsense code fields
+ *
+ * @since 0.9.0
+ * @param array $args Arguments passed by the setting
+ * @global $quads_options Array of all the QUADS Options
+ * @return void
+ */
+
+function quads_adsense_widget_callback( $args ) {
+    global $quads_options;
+        
+    $label = !empty($args['name']) ? $args['name'] : '';
+
+    $code = isset( $quads_options[$args['id']]['code'] ) ? $quads_options[$args['id']]['code'] : '';
+
+    $margin = isset( $quads_options[$args['id']]['margin'] ) ? esc_attr( stripslashes( $quads_options[$args['id']]['margin'] ) ) : 0;
+
+    $g_data_ad_client = isset( $quads_options[$args['id']]['g_data_ad_client'] ) ? $quads_options[$args['id']]['g_data_ad_client'] : '';
+
+    $g_data_ad_slot = isset( $quads_options[$args['id']]['g_data_ad_slot'] ) ? $quads_options[$args['id']]['g_data_ad_slot'] : '';
+    
+    $g_data_ad_width = isset( $quads_options[$args['id']]['g_data_ad_width'] ) ? $quads_options[$args['id']]['g_data_ad_width'] : '';
+    
+    $g_data_ad_height = isset( $quads_options[$args['id']]['g_data_ad_height'] ) ? $quads_options[$args['id']]['g_data_ad_height'] : '';
+            
+    // Create a shorter var to make HTML cleaner
+    $id = $args['id'];
+    ?>
+    <div class="quads-ad-toggle-header quads-box-close" data-box-id="quads-toggle<?php echo $id; ?>">
+        <div class="quads-toogle-title"><?php echo $label; ?></div>
         <a class="quads-toggle" data-box-id="quads-toggle<?php echo $id; ?>" href="#"><div class="quads-close-open-icon"></div></a>
     </div>
     <div class="quads-ad-toggle-container" id="quads-toggle<?php echo $id; ?>" style="display:none;">

@@ -8,8 +8,8 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
-Tested up to: 4.7.2
-Stable tag: 1.4.7
+Tested up to: 4.7.3
+Stable tag: 1.4.8
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -128,6 +128,13 @@ Alternative Installation:
 
 
 == Changelog == 
+
+= 1.4.8 =
+* New: Ability to rename adsense ads to better identify them
+* New: Allow unlimited number of adsense ads on a single page
+* New: Tested up to WP 4.7.3
+* Tweak: Rename adsense widgets
+
 
 = 1.4.7 =
 * Fix: Not all quicktag generated adsense ads are shown if no default ads are used
