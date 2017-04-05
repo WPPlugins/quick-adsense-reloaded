@@ -1,15 +1,15 @@
 === AdSense Plugin WP QUADS === 
 
 Author URL: https://profiles.wordpress.org/renehermi/
-Plugin URL: https://wordpress.org/plugins/quick-adsense-reloaded/
+Plugin URL: https://wpquads.com
 Contributors: ReneHermi, WP-Staging
-Donate link: 
+Donate link: https://wpquads.com
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.7.3
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -128,6 +128,11 @@ Alternative Installation:
 
 
 == Changelog == 
+
+= 1.5.1 =
+
+* Tweak: Change description in readme.txt
+* Fix: Show only active and not empty widgets in widget admin section of wordpress
 
 = 1.5.0 =
 * Fix: PHP7 compatibility fixes
