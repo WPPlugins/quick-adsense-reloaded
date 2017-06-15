@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.8
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -129,8 +129,9 @@ Alternative Installation:
 
 == Changelog == 
 
-= 1.5.3 =
+= 1.5.4 =
 * Fix: Hide widget on homepage option not working
+* Tweak: Change default value of ad limitation to unlimited ads
 * Tweak: Clean up code
 
 = 1.5.3 =
