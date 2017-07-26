@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Conditionals
+ * Conditions
  *
  * @package     QUADS
- * @subpackage  Functions/conditionals
+ * @subpackage  Functions/conditions
  * @copyright   Copyright (c) 2016, René Hermenau
  * @license     http://opensource.org/licenses/gpl-2.0.php GNU Public License
  * @since       1.2.8
@@ -24,6 +24,16 @@ function quads_ad_is_allowed( $content = null ) {
     global $quads_options;
     
     $hide_ads = apply_filters('quads_hide_ads', false);
+    
+    // User Roles check
+    if(!quads_user_roles_permission()){
+       return false;
+    }
+    
+    // Frontpage check
+    if (is_front_page() &&  isset( $quads_options['visibility']['AppHome'] ) ){
+       return true;
+    }
 
     if(
             (is_feed()) ||
@@ -31,13 +41,9 @@ function quads_ad_is_allowed( $content = null ) {
             (is_404() ) ||
             (strpos( $content, '<!--NoAds-->' ) !== false) ||
             (strpos( $content, '<!--OffAds-->' ) !== false) ||
-            (is_front_page() && !( isset( $quads_options['visibility']['AppHome'] ) ) ) ||
-            //(is_single() && !( isset( $quads_options['visibility']['AppPost'] ) ) ) ||
-            //(is_page() && !( isset( $quads_options['visibility']['AppPage'] ) ) ) ||
             (is_category() && !(isset( $quads_options['visibility']['AppCate'] ) ) ) ||
             (is_archive() && !( isset( $quads_options['visibility']['AppArch'] ) ) ) ||
             (is_tag() && !( isset( $quads_options['visibility']['AppTags'] ) ) ) ||
-            (!quads_user_roles_permission()) ||
             (!quads_post_type_allowed()) ||
             (is_user_logged_in() && ( isset( $quads_options['visibility']['AppLogg'] ) ) ) ||
             true === $hide_ads
@@ -48,6 +54,25 @@ function quads_ad_is_allowed( $content = null ) {
     return true;
 }
 
+
+/**
+ * Check if Ad widgets are visible on homepage
+ * 
+ * @since 0.9.7
+ * return true when ad widgets are not visible on frontpage else false
+ */
+function quads_hide_ad_widget_on_homepage(){
+ global $quads_options;
+ 
+ $is_active = isset($quads_options["visibility"]["AppSide"]) ? true : false;
+ 
+ if( is_front_page() && $is_active ){
+     return true;
+ }
+ 
+ return false;
+ 
+}
 
 
 /**

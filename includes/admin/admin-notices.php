@@ -29,6 +29,10 @@ function quads_admin_messages() {
     quads_theme_notice();
 
     quads_update_notice();
+    
+    quads_update_notice_v2();
+    
+    quads_update_notice_1_5_3();
 
     if( quads_is_admin_page() ) {
         echo '<div class="notice notice-error" id="wpquads-adblock-notice" style="display:none;">' . sprintf( __( '<strong><p>Your ad blocker browser extension is removing WP QUADS ressources and is breaking this settings screen! Deactivate adblock for this website and you are good! WP QUADS is used on 40.000 websites and is into focus of the big adblocking companies. That\'s the downside of our success but nothing you need to worry about. </strong></p>', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings#quads_settingsgeneral_header' ) . '</div>';
@@ -43,14 +47,13 @@ function quads_admin_messages() {
     }
 
     if( !quads_is_post_type_activated() && quads_is_admin_page() ) {
-        echo '<div class="notice notice-warning">' . sprintf( __( '<strong>No ads are shown - No post types selected</strong> You need to select at least 1 post type like <i>blog</i> or <i>page</i>. Fix this in <a href="%s">General Settings</a> or no ads are shown at all.', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings#quads_settingsgeneral_header' ) . '</div>';
+        echo '<div class="notice notice-warning">' . sprintf( __( '<strong>No ads are shown - No post type chosen!</strong> You need to select at least 1 post type like <i>blog</i> or <i>page</i>. Fix this in <a href="%s">General Settings</a> or no ads are shown at all.', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings#quads_settingsgeneral_header' ) . '</div>';
     }
 
     if( isset( $_GET['quads-action'] ) && $_GET['quads-action'] === 'validate' && quads_is_admin_page() && quads_is_any_ad_activated() && quads_is_post_type_activated() && quads_get_active_ads() > 0 ) {
         echo '<div class="notice notice-success">' . sprintf( __( '<strong>No errors detected in WP QUADS settings.</strong> If ads are still not shown read the <a href="%s" target="_blank">troubleshooting guide</a>' ), 'http://wpquads.com/docs/adsense-ads-are-not-showing/?utm_source=plugin&utm_campaign=wpquads-settings&utm_medium=website&utm_term=toplink' ) . '</div>';
     }
 
-    //quads_plugin_deactivated_notice();
 
     $install_date = get_option( 'quads_install_date' );
     $display_date = date( 'Y-m-d h:i:s' );
@@ -235,7 +238,7 @@ function quads_update_notice() {
         return false;
     }
 
-    if( (version_compare( QUADS_VERSION, '1.3.9', '>=' ) ) && quads_is_advanced() && (version_compare( QUADS_PRO_VERSION, '1.3.0', '<' ) ) ) {
+    if( (version_compare( QUADS_VERSION, '1.3.9', '>=' ) ) && quads_is_pro_active() && (version_compare( QUADS_PRO_VERSION, '1.3.0', '<' ) ) ) {
         $message = sprintf( __( '<strong>WP QUADS ' . QUADS_VERSION . ': </strong> Update WP QUADS PRO to get custom post type support from <a href="%s">General Settings</a>.', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings' );
         $message .= '<br><br><a href="' . admin_url() . 'admin.php?page=quads-settings&quads-action=hide_update_notice" class="button-primary thankyou" target="_self" title="Close Notice" style="font-weight:bold;">Close Notice</a>';
         ?>
@@ -244,7 +247,7 @@ function quads_update_notice() {
         </div> <?php
         //update_option ('quads_show_update_notice', 'no');
     } else
-    if( !quads_is_advanced() ) {
+    if( !quads_is_extra() ) {
         $message = sprintf( __( '<strong>WP QUADS ' . QUADS_VERSION . ': </strong> Install <a href="%1s" target="_blank">WP QUADS PRO</a> to get custom post type support in <a href="%2s">General Settings</a>.', 'quick-adsense-reloaded' ), 'http://wpquads.com?utm_campaign=admin_notice&utm_source=admin_notice&utm_medium=admin&utm_content=custom_post_type', admin_url() . 'admin.php?page=quads-settings' );
         $message .= '<br><br><a href="' . admin_url() . 'admin.php?page=quads-settings&quads-action=hide_update_notice" class="button-primary thankyou" target="_self" title="Close Notice" style="font-weight:bold;">Close Notice</a>';
         ?>
@@ -256,6 +259,51 @@ function quads_update_notice() {
 }
 
 /**
+ * Show upgrade notice if wp quads pro is lower than 1.3.6
+ * @return boolean
+ */
+function quads_update_notice_v2(){
+
+    if( quads_is_pro_active() && (version_compare( QUADS_PRO_VERSION, '1.3.6', '<' ) ) ) {
+        $message = sprintf( __( 'You need to update <strong>WP QUADS PRO to version 1.3.6</strong> or higher. Your version of <strong>WP QUADS Pro</strong> is '.QUADS_PRO_VERSION. '.<br>WP QUADS Pro '.QUADS_PRO_VERSION.' allows unlimited amount of ads. <br>Updating requires a valid <a href="%s" target="_new">license key</a>.', 'quick-adsense-reloaded' ), 'https://wpquads.com/#buy-wpquads?utm_source=plugin_notice&utm_medium=admin&utm_campaign=activate_license' );
+        ?>
+        <div class="notice notice-error">
+            <p><?php echo $message; ?></p>
+        </div> <?php
+    }
+}
+
+/**
+ * Show upgrade notice after updating from 1.5.2 to 1.5.3
+ * @return boolean
+ */
+function quads_update_notice_1_5_3(){
+
+    // do not show anything
+    if( false !== get_option( 'quads_hide_update_notice_1_5_3' )) {
+        return false;
+    }
+    
+    $previous_version = get_option('quads_version_upgraded_from');
+    
+    //wp_die(QUADS_VERSION);
+
+    
+    if( !empty($previous_version) && QUADS_VERSION == '1.5.3' ) {
+
+        $message = sprintf( __( 'This is a huge update! The data structure of WP QUADS has been modified and improved for better performance and great new features. <br> For the case you\'d experience any issues, we made a <a href="%1s" target="_self">backup of previous WP QUADS data</a>. So you can <a href="%2s" target="_new">switch back to the previous version</a> anytime. <br><br>Please <a href="%3s" target="_new">open first a support ticket</a> if you experience any issue.', 'quick-adsense-reloaded' ), admin_url() . '?page=quads-settings&tab=help', 'https://wpquads.com/docs/install-older-plugin-version/?utm_source=plugin_notice&utm_medium=admin&utm_campaign=install_older_version', 'https://wordpress.org/support/plugin/quick-adsense-reloaded' );
+        ?>
+        <div class="notice notice-error">
+            <p><?php echo $message; ?></p>
+            <?php
+            echo '<p><a href="' . admin_url() . 'admin.php?page=quads-settings&quads-action=hide_update_notice_1_5_3" class="button-primary" target="_self" title="Close Notice" style="font-weight:bold;">' . __('Close Notice','quick-adsense-reloaded') . '</a>';
+            ?>
+        </div> <?php
+    }
+}
+
+
+/**
  * Hide Notice and update db option quads_hide_notice
  */
 function quads_hide_notice() {
@@ -263,6 +311,15 @@ function quads_hide_notice() {
 }
 
 add_action( 'quads_hide_update_notice', 'quads_hide_notice', 10 );
+
+/**
+ * Set option to hide admin notice 1.5.3
+ * @return boolean
+ */
+function quads_hide_notice_1_5_3(){
+      update_option('quads_hide_update_notice_1_5_3', '1');
+}
+add_action('quads_hide_update_notice_1_5_3', 'quads_hide_notice_1_5_3');
 
 /**
  * Check if any ad is activated and assigned in general settings
@@ -334,7 +391,7 @@ function quads_ads_empty() {
     $check = array();
 
     for ( $i = 1; $i <= 10; $i++ ) {
-        if( !empty( $quads_options['ad' . $i]['code'] ) ) {
+        if( !empty( $quads_options['ads']['ad' . $i]['code'] ) ) {
             $check[] = 'true';
         }
     }

@@ -44,27 +44,26 @@ function quads_post_settings_to_quicktags ( $content ) {
  *
  * @return string
  */
-function quads_get_visibility_quicktags_str ( $post_id = null ) {
-    
-	if ( ! $post_id ) {
-		$post_id = get_the_ID();
-	}
+function quads_get_visibility_quicktags_str( $post_id = null ) {
 
-        $str = '';
-        if (false === $post_id){        
-            return $str;
-        }
-        
-	$config = get_post_meta( $post_id, '_quads_config_visibility', true );
-        
-        
-        if ( !empty($config))
-	foreach ( $config as $qtag_id => $qtag_label ) {
-		$str .= '<!--' . $qtag_id . '-->';
-		//$str .= $qtag_id;
-	}
-        
-	return $str;
+   if( !$post_id ) {
+      $post_id = get_the_ID();
+   }
+
+   $str = '';
+   if( false === $post_id ) {
+      return $str;
+   }
+
+   $config = get_post_meta( $post_id, '_quads_config_visibility', true );
+
+   if( !empty( $config ) && is_array($config) ) {
+      foreach ( $config as $qtag_id => $qtag_label ) {
+         $str .= '<!--' . $qtag_id . '-->';
+      }
+   }
+
+   return $str;
 }
 
 /**
@@ -177,9 +176,9 @@ function quads_get_active_ads() {
    
     // Array of ad codes  
     for ( $i = 1; $i <= $numberAds; $i++ ) {
-        $tmp = isset( $quads_options['ad' . $i]['code'] ) ? trim( $quads_options['ad' . $i]['code'] ) : '';
+        $tmp = isset( $quads_options['ads']['ad' . $i]['code'] ) ? trim( $quads_options['ads']['ad' . $i]['code'] ) : '';
         // id is valid if there is either the plain text field populated or the adsense ad slot and the ad client id
-        if( !empty( $tmp ) || (!empty( $quads_options['ad' . $i]['g_data_ad_slot'] ) && !empty( $quads_options['ad' . $i]['g_data_ad_client'] ) ) ) {
+        if( !empty( $tmp ) || (!empty( $quads_options['ads']['ad' . $i]['g_data_ad_slot'] ) && !empty( $quads_options['ads']['ad' . $i]['g_data_ad_client'] ) ) ) {
             $adsArray[] = $i;
         }
     }
@@ -191,25 +190,25 @@ function quads_get_active_ads() {
  * Get complete array of valid ads
  * @global arr $quads_options
  */
-function quads_get_ad_content() {
-    global $quads_options;
-
-    // Max amount of different content ads we can have 
-    $numberAds = 10;
-    
-    $adsArray = array();
-
-    // Array of ad codes  
-    for ( $i = 1; $i <= $numberAds; $i++ ) {
-        $tmp = isset( $quads_options['ad' . $i]['code'] ) ? trim( $quads_options['ad' . $i]['code'] ) : '';
-        // id is valid if there is either the plain text field populated or the adsense ad slot and the ad client id
-        if( !empty( $tmp ) || (!empty( $quads_options['ad' . $i]['g_data_ad_slot'] ) && !empty( $quads_options['ad' . $i]['g_data_ad_client'] ) ) ) {
-            $adsArray[] = $quads_options['ad' . $i];
-        }
-    }
-    
-    return count($adsArray) ? $adsArray : 0;
-}
+//function quads_get_ad_content() {
+//    global $quads_options;
+//
+//    // Max amount of different content ads we can have 
+//    $numberAds = 10;
+//    
+//    $adsArray = array();
+//
+//    // Array of ad codes  
+//    for ( $i = 1; $i <= $numberAds; $i++ ) {
+//        $tmp = isset( $quads_options['ads']['ad' . $i]['code'] ) ? trim( $quads_options['ads']['ad' . $i]['code'] ) : '';
+//        // id is valid if there is either the plain text field populated or the adsense ad slot and the ad client id
+//        if( !empty( $tmp ) || (!empty( $quads_options['ads']['ad' . $i]['g_data_ad_slot'] ) && !empty( $quads_options['ads']['ad' . $i]['g_data_ad_client'] ) ) ) {
+//            $adsArray[] = $quads_options['ads']['ad' . $i];
+//        }
+//    }
+//    
+//    return count($adsArray) ? $adsArray : 0;
+//}
 
 
 /**
@@ -236,6 +235,7 @@ function quads_get_max_allowed_post_ads( $content ) {
         }
     }
     //echo 'test' . $maxAds . quads_is_amp_endpoint();
+    //wp_die($maxAds);
     return $maxAds;
 }
 
@@ -452,25 +452,27 @@ function quads_filter_default_ads( $content ) {
         $content = str_replace( "<IMG", $imgtag, $content );
         $content = str_replace( "</A>", $atag, $content );
 
-        // Start
-        $paragraphsArray = explode( $imgtag, $content );
-        if( ( int ) $imageNo < count( $paragraphsArray ) ) {
-            $paragraphsArrayImages = explode( $delimiter, $paragraphsArray[$imageNo] );
-            if( count( $paragraphsArrayImages ) > 1 ) {
-                $tss = explode( $caption, $paragraphsArray[$imageNo] );
-                $ccp = ( count( $tss ) > 1 ) ? strpos( strtolower( $tss[0] ), '[caption ' ) === false : false;
-                $paragraphsArrayAtag = explode( $atag, $paragraphsArray[$imageNo] );
-                $cdu = ( count( $paragraphsArrayAtag ) > 1 ) ? strpos( strtolower( $paragraphsArrayAtag[0] ), '<a href' ) === false : false;
+        // Get all images in content
+        $imagesArray = explode( $imgtag, $content );
+        // Modify Image ad
+        if( ( int ) $imageNo < count( $imagesArray ) ) {
+            //Get all tags
+            $tagsArray = explode( $delimiter, $imagesArray[$imageNo] );
+            if( count( $tagsArray ) > 1 ) {
+                $captionArray = explode( $caption, $imagesArray[$imageNo] );
+                $ccp = ( count( $captionArray ) > 1 ) ? strpos( strtolower( $captionArray[0] ), '[caption ' ) === false : false;
+                $imagesArrayAtag = explode( $atag, $imagesArray[$imageNo] );
+                $cdu = ( count( $imagesArrayAtag ) > 1 ) ? strpos( strtolower( $imagesArrayAtag[0] ), '<a href' ) === false : false;
+                // Show ad after caption
                 if( $imageCaption && $ccp ) {
-                    $paragraphsArray[$imageNo] = implode( $caption, array_slice( $tss, 0, 1 ) ) . $caption . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $caption, array_slice( $tss, 1 ) );
+                    $imagesArray[$imageNo] = implode( $caption, array_slice( $captionArray, 0, 1 ) ) . $caption . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $caption, array_slice( $captionArray, 1 ) );
                 } else if( $cdu ) {
-                    $paragraphsArray[$imageNo] = implode( $atag, array_slice( $paragraphsArrayAtag, 0, 1 ) ) . $atag . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $atag, array_slice( $paragraphsArrayAtag, 1 ) );
+                    $imagesArray[$imageNo] = implode( $atag, array_slice( $imagesArrayAtag, 0, 1 ) ) . $atag . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $atag, array_slice( $imagesArrayAtag, 1 ) );
                 } else {
-
-                    $paragraphsArray[$imageNo] = implode( $delimiter, array_slice( $paragraphsArrayImages, 0, 1 ) ) . $delimiter . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $delimiter, array_slice( $paragraphsArrayImages, 1 ) );
+                    $imagesArray[$imageNo] = implode( $delimiter, array_slice( $tagsArray, 0, 1 ) ) . $delimiter . "\r\n" . '<!--' . $imageAd . '-->' . "\r\n" . implode( $delimiter, array_slice( $tagsArray, 1 ) );
                 }
             }
-            $content = implode( $imgtag, $paragraphsArray );
+            $content = implode( $imgtag, $imagesArray );
         }
     }
 
@@ -683,20 +685,8 @@ function quads_replace_ads($content, $quicktag, $id) {
 
         
 	if ($id != -1) {
-//		$styleArray = array(
-//			'float:left;margin:%1$dpx %1$dpx %1$dpx 0;',
-//			'float:none;margin:%1$dpx 0 %1$dpx 0;text-align:center;',
-//			'float:right;margin:%1$dpx 0 %1$dpx %1$dpx;',
-//			'float:none;margin:0px;');
-//                
-//		$adsalign = $quads_options['ad' . $id]['align'];
-//		$adsmargin = isset($quads_options['ad' . $id]['margin']) ? $quads_options['ad' . $id]['margin'] : '3'; // default
-//                $margin = sprintf($styleArray[(int)$adsalign], $adsmargin);
-//                
-//                // Do not create any inline style on AMP site
-//		$style = !quads_is_amp_endpoint() ? apply_filters ('quads_filter_margins', $margin, 'ad'.$id ) : '';
                 
-                $code = !empty($quads_options['ad' . $id ]['code']) ? $quads_options['ad' . $id ]['code'] : '';
+                $code = !empty($quads_options['ads']['ad' . $id ]['code']) ? $quads_options['ads']['ad' . $id ]['code'] : '';
                 $style = quads_get_inline_ad_style($id);
                 $adscode =
 			"\n".'<!-- WP QUADS Content Ad Plugin v. ' . QUADS_VERSION .' -->'."\n".
@@ -734,10 +724,10 @@ function quads_get_inline_ad_style( $id ) {
         'float:none;margin:0px;');
     
     // Alignment
-    $adsalign = $quads_options['ad' . $id]['align'];
+    $adsalign = $quads_options['ads']['ad' . $id]['align'];
     
     // Margin
-    $adsmargin = isset( $quads_options['ad' . $id]['margin'] ) ? $quads_options['ad' . $id]['margin'] : '3'; // default optin = 3
+    $adsmargin = isset( $quads_options['ads']['ad' . $id]['margin'] ) ? $quads_options['ads']['ad' . $id]['margin'] : '3'; // default optin = 3
     $margin = sprintf( $styleArray[( int ) $adsalign], $adsmargin );
 
     // Do not create any inline style on AMP site
