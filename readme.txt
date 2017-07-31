@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.8
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -26,7 +26,7 @@ WP QUADS is coded well with no overhead and is used on huge websites with millio
 * Disable AdSense ads on phone, tablet or desktop devices<br /> 
 * Define AdSense sizes for different devices<br />
 
-AMP feature requires [Automattic AMP plugin](http://wpquads.com/?utm_source=wp_org&utm_medium=plugin_page&utm_term=check_out_wp_quads&utm_campaign=wpquads) installed <br />
+AMP feature requires [Automattic AMP plugin](http://wpquads.com/?utm_source=wp_org&utm_medium=plugin_page&utm_term=check_out_wp_quads&utm_campaign=wpquads) or any other AMP plugin installed <br />
 Get WP QUADS PRO: [wpquads.com](http://wpquads.com/?utm_source=wp_org&utm_medium=plugin_page&utm_term=check_out_wp_quads&utm_campaign=wpquads) <br /> 
 
 This AdSense plugin is rewritten from scratch with a solid code
@@ -128,6 +128,9 @@ Alternative Installation:
 
 
 == Changelog == 
+
+= 1.5.8 =
+* New: Compatible to all AMP plugin, not limited only to automattics AMP plugin
 
 = 1.5.7 =
 * Tweak: Remove external empty quads.css file
