@@ -22,7 +22,7 @@ if( !defined( 'ABSPATH' ) )
 function quads_admin_messages() {
     global $quads_options;
 
-    if( !current_user_can( 'update_plugins' ) ) {
+    if( !current_user_can( 'update_plugins' ) || quads_is_addon_page() ) {
         return;
     }
 
@@ -33,6 +33,8 @@ function quads_admin_messages() {
     quads_update_notice_v2();
     
     quads_update_notice_1_5_3();
+
+    echo quads_get_vi_notice();
 
     if( quads_is_admin_page() ) {
         echo '<div class="notice notice-error" id="wpquads-adblock-notice" style="display:none;">' . sprintf( __( '<strong><p>You need to deactivate your ad blocker to use WP QUADS settings.</strong> Your ad blocker browser extension is removing WP QUADS css ressources and is breaking the settings screen! Deactivating the ad blocker will resolve it. WP QUADS is used on 60.000 websites and is into focus of the big adblocking companies. That\'s the downside of our success but nothing you need to worry about.</p>', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings#quads_settingsgeneral_header' ) . '</div>';
@@ -341,7 +343,6 @@ function quads_is_any_ad_activated() {
     
     // ad activated with api (custom position)
     if( count( $check ) > 0 ) {
-        //wp_die(print_r($check));
         return true;
     }
     // check if any other ad is assigned and activated
@@ -355,10 +356,8 @@ function quads_is_any_ad_activated() {
         isset( $quads_options['pos8']['Par3Ads'] ) ||
         isset( $quads_options['pos9']['Img1Ads'] )
     ) {
-        //wp_die('test');
         return true;
     }
-     //wp_die('test1');
     // no ad is activated
     return false;
 }
@@ -398,4 +397,53 @@ function quads_ads_empty() {
         return true;
     }
     return false;
+}
+
+/**
+ * Return VI admin notice
+ * @return string
+ */
+function quads_get_vi_notice() {
+    if (false !==  get_option ('quads_close_vi_notice') && false == quads_show_vi_notice_again() ) {
+        return false;
+    }
+    
+    $content = __("Coming soon: the next update to <strong>WP QUADS</strong> – vi stories from video intelligence.
+A video player that will supply both video content and video advertising. It will increase your revenue by up to 10x. 
+<a href='https://www.vi.ai/frequently-asked-questions-vi-stories-for-wordpress/?utm_source=WordPress&utm_medium=Plugin%20FAQ&utm_campaign=WP%20QUADS' target='_blank' rel='external nofollow'> FAQ</a>");
+
+    $html = '<div class="quads-banner-wrapper">
+  <section class="quads-banner-content">
+    <div class="quads-banner-columns">
+      <main class="quads-banner-main"><p>' . $content. '</p></main>
+      <aside class="quads-banner-sidebar-first"><p><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi_quads_logo.png" width="152" height="70"></p></aside>
+      <aside class="quads-banner-sidebar-second"><p style="text-align:center;"><a href="https://www.vi.ai/frequently-asked-questions-vi-stories-for-wordpress/?utm_source=WordPress&utm_medium=Plugin%20FAQ&utm_campaign=WP%20QUADS" class="quads-button-primary" target="_blank" rel="external nofollow">Learn More</a><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=show_vi_notice_later" style="line-height:25px;"><br>Show again later</a></p></aside>
+    </div>
+          <aside class="quads-banner-close"><div style="margin-top:5px;"><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=close_vi_notice" class="quads-notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></a></div></aside>
+  </section>
+</div>';
+
+    return $html;
+}
+
+/**
+ * Check if vi admin notice should be opened again again one week after closing
+ * @return boolean
+ */
+function quads_show_vi_notice_again() {
+
+    $show_again_date = get_option( 'quads_show_vi_notice_later' );
+
+    if( false === $show_again_date ) {
+        return false;
+    }
+
+    $current_date = date( 'Y-m-d h:i:s' );
+    $datetime1 = new DateTime( $show_again_date );
+    $datetime2 = new DateTime( $current_date );
+    $diff_intrval = round( ($datetime2->format( 'U' ) - $datetime1->format( 'U' )) / (60 * 60 * 24) );
+
+    if( $diff_intrval >= 0 ) {
+        return true;
+    }
 }

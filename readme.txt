@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.8
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -129,6 +129,12 @@ Alternative Installation:
 
 == Changelog == 
 
+= 1.6.1 =
+* Fix: Never show ads on ajax generated pages
+* New: Filter to ignore display conditions for short code generated ads
+* New: Announcement for the integration of the video SSP vi.ai
+* New: Add filter 'quads_show_ads' to overwrite the default ad visibility conditions
+
 = 1.6.0 =
 * Fix: Remove empty div after adsense ads
 * Fix: Margin and alignment option not working for widget ads
@@ -195,5 +201,5 @@ Complete changelog: https://wpquads.com/changelog
 
 == Upgrade Notice ==
 
-= 1.5.3 =
-1.4.3 This new version brings a ton of improvements and small fixes - WP QUADS<a href="https://wordpress.org/plugins/quick-adsense-reloaded/changelog/" style="color:white;text-decoration: underline;">Complete changelog! </a>
+= 1.6.1 =
+1.6.1 A few improvements and fixes - WP QUADS<a href="https://wordpress.org/plugins/quick-adsense-reloaded/changelog/" style="color:white;text-decoration: underline;">Complete changelog! </a>
