@@ -51,6 +51,8 @@ function quads_get_settings() {
       $settings = array_merge( $general_settings, $ext_settings, $imexport_settings, $help_settings );
 
       update_option( 'quads_settings', $settings );
+      
+
    }
    return apply_filters( 'quads_get_settings', $settings );
 }
@@ -97,12 +99,12 @@ function quads_register_settings() {
 
    // Store adsense values 
    quads_store_adsense_args();
+
    // Store AdSense value
    //quads_fix_ad_not_shown();
    // Creates our settings in the options table
    register_setting( 'quads_settings', 'quads_settings', 'quads_settings_sanitize' );
 }
-
 add_action( 'admin_init', 'quads_register_settings' );
 
 /**
@@ -179,10 +181,27 @@ function quads_get_registered_settings() {
                "placeholder" => __( "Select Post Type", "quick-adsense-reloaded" )
            ),
            array(
+               'id' => 'hide_ajax',
+               'name' => __( 'Hide Ads From Ajax Requests', 'quick-adsense-reloaded' ),
+               'desc' => __( 'If your site is using ajax based infinite loading it might happen that ads are loaded without any further post content. Disable this here.', 'quick-adsense-reloaded' ),
+               'type' => 'checkbox'
+           ),
+           array(
                'id' => 'quicktags',
                'name' => __( 'Quicktags', 'quick-adsense-reloaded' ),
                'desc' => __( '', 'quick-adsense-reloaded' ),
                'type' => 'quicktags'
+           ),
+           array(
+               'id' => 'vi_header',
+               'name' => '<strong>' . __( 'New: vi', 'quick-adsense-reloaded' ) . '</strong>',
+               'desc' => '<strong>Native video ad units powered by video intelligence</strong>',
+               'type' => 'header'
+           ),
+           array(
+               'id' => 'vi_signup',
+               'name' =>__( '', 'quick-adsense-reloaded' ) . '</strong>',
+               'type' => 'vi_signup'
            ),
            /* 'load_scripts_footer' => array(
              'id' => 'load_scripts_footer',
@@ -2047,13 +2066,10 @@ function quads_adsense_code_callback( $args ) {
    global $quads_options;
 
    foreach ( $quads_options as $id => $ads ) {
-      //$quads_options['ads'][$key]['code'];
-      //echo 'id:' . $id . ' - ' . $ads['ads'];
       if (!is_array($ads)){
          continue;
       }
       foreach ($ads as $key => $value) {
-         //echo $key . $value['code'] . '<br>';
          if( is_array( $value ) && array_key_exists( 'code', $value ) && !empty( $value['code'] ) ) {
 
             //check to see if it is google ad
@@ -2159,3 +2175,93 @@ function quads_adsense_code_callback( $args ) {
        echo $html;
     }
     
+    /**
+     * VI Integration
+     * @global type $quads
+     * 
+     */
+    function quads_vi_signup_callback() {
+    global $quads, $quads_options;
+
+    $header = new \wpquads\template('/includes/vendor/vi/views/partials/header', array());
+    $footer = new \wpquads\template('/includes/vendor/vi/views/partials/footer', array());
+    $error = new \wpquads\template('/includes/vendor/vi/views/error', array());
+
+    // Try to initially load vi settings
+    $settings = $quads->vi->getSettings();
+    if ( false === $settings || empty($settings)){
+        if (!$quads->vi->setSettings()) {
+            echo $header->render();
+            echo $error->render();
+            echo $footer->render();
+            return true; 
+        }
+    }
+
+    $data = !empty($quads->vi->getSettings()->data) ? (array) $quads->vi->getSettings()->data : array();
+
+    $data['jsTag'] = $quads->vi->getAdCode();
+
+    $logged_in = new \wpquads\template('/includes/vendor/vi/views/logged_in', $data);
+    $not_logged_in = new \wpquads\template('/includes/vendor/vi/views/not_logged_in', $data);
+    $adform = new \wpquads\template('/includes/vendor/vi/views/ad_settings', $data);
+    $revenue = new \wpquads\template('/includes/vendor/vi/views/revenue', $data);
+
+    // header
+    echo $header->render();
+
+
+    // Not logged in
+    if (empty($data) || false === $quads->vi->setRevenue()) {
+        echo $not_logged_in->render();
+    } else {
+    // Is logged in
+    //if ($quads->vi->setRevenue()) {
+        echo $revenue->render();
+        echo $adform->render();
+    }
+
+    // footer
+    echo $footer->render();
+
+
+}
+
+/**
+ * Create ads.txt for Google AdSense
+ * @return boolean
+ */
+    function quads_write_adsense_ads_txt() {
+        global $quads_options;
+        // Create AdSense ads.txt entries
+        $adsense = new \wpquads\adsense($quads_options);
+        if ($adsense->writeAdsTxt()){
+            set_transient('quads_ads_txt_notice', 'true', 3000);
+            return true;
+        } else {
+            // Make sure an error message is shown when ads.txt is available but can not be modified
+            // Otherwise google adsense ads are not shown
+            if (is_file(ABSPATH . 'ads.txt')) {
+                set_transient('quads_ads_txt_error', 'true', 3000);
+            }
+            return false;
+        }
+    }
+    add_action('update_option_quads_settings', 'quads_write_adsense_ads_txt');
+    
+    
+    /**
+     * Periodically update ads.txt once a day for vi and adsense
+     * This is to ensure that the file is recreated in case it was deleted
+     * @return boolean
+     */
+   function updateAdsTxt(){
+       global $quads, $quads_options;
+        if(is_file('ads.txt')){
+            return false;
+        }
+        $quads->vi->createAdsTxt();
+        $adsense = new wpquads\adsense($quads_options);
+        $adsense->writeAdsTxt();
+    }
+ add_action('quads_daily_event', 'updateAdsTxt');

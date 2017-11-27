@@ -3,10 +3,10 @@
 /**
  * Plugin Name: AdSense Integration WP QUADS
  * Plugin URI: https://wordpress.org/plugins/quick-adsense-reloaded/
- * Description: Insert Google AdSense or any Ads code into your website. A fork of Quick AdSense
+ * Description: Insert Google AdSense and other ad formats fully automatic into your website
  * Author: Rene Hermenau, WP-Staging
  * Author URI: https://wordpress.org/plugins/quick-adsense-reloaded/
- * Version: 1.6.1
+ * Version: 1.7.0
  * Text Domain: quick-adsense-reloaded
  * Domain Path: languages
  * Credits: WP QUADS - Quick AdSense Reloaded is a fork of Quick AdSense
@@ -35,7 +35,7 @@ if( !defined( 'ABSPATH' ) )
 
 // Plugin version
 if( !defined( 'QUADS_VERSION' ) ) {
-   define( 'QUADS_VERSION', '1.6.1' );
+   define( 'QUADS_VERSION', '1.7.0' );
 }
 
 // Plugin name
@@ -91,6 +91,15 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        * 
        */
       public $logger;
+      
+      /**
+       * Public vi class
+       */
+      public $vi;
+      
+      public function __construct() {
+
+      }
 
       /**
        * Main QuickAdsenseReloaded Instance
@@ -116,6 +125,8 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             self::$instance->load_hooks();
             self::$instance->logger = new quadsLogger( "quick_adsense_log_" . date( "Y-m-d" ) . ".log", quadsLogger::INFO );
             self::$instance->html = new QUADS_HTML_Elements();
+            self::$instance->vi = new wpquads\vi();
+            self::$instance->adsense = new wpquads\adsense(get_option('quads_settings'));
          }
          return self::$instance;
       }
@@ -155,7 +166,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        * @return void
        */
       private function setup_constants() {
-         global $wpdb;
+         //global $wpdb;
 
          // Plugin Folder Path
          if( !defined( 'QUADS_PLUGIN_DIR' ) ) {
@@ -185,6 +196,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
 
          require_once QUADS_PLUGIN_DIR . 'includes/admin/settings/register-settings.php';
          $quads_options = quads_get_settings();
+         
          require_once QUADS_PLUGIN_DIR . 'includes/post_types.php';
          require_once QUADS_PLUGIN_DIR . 'includes/user_roles.php';
          require_once QUADS_PLUGIN_DIR . 'includes/widgets.php';
@@ -201,6 +213,12 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
          require_once QUADS_PLUGIN_DIR . 'includes/conditions.php';
          require_once QUADS_PLUGIN_DIR . 'includes/frontend-checks.php';
          require_once QUADS_PLUGIN_DIR . 'includes/Cron/Cron.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/conditions.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/vi.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/render.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/vendor/google/adsense.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/class-template.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/admin/adsTxt.php';
 
 
          if( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
@@ -212,14 +230,59 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             require_once QUADS_PLUGIN_DIR . 'includes/admin/welcome.php';
             require_once QUADS_PLUGIN_DIR . 'includes/admin/settings/display-settings.php';
             require_once QUADS_PLUGIN_DIR . 'includes/admin/settings/contextual-help.php';
-            //require_once QUADS_PLUGIN_DIR . 'includes/install.php';
             require_once QUADS_PLUGIN_DIR . 'includes/admin/tools.php';
             require_once QUADS_PLUGIN_DIR . 'includes/meta-boxes.php';
             require_once QUADS_PLUGIN_DIR . 'includes/quicktags.php';
             require_once QUADS_PLUGIN_DIR . 'includes/admin/admin-notices.php';
             require_once QUADS_PLUGIN_DIR . 'includes/admin/upgrades/upgrade-functions.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/Forms/Form.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/Autoloader.php';
+            require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/views/Forms/adSettings.php';
+            $this->registerNamespaces();
+
          }
       }
+      
+   /**
+    * Register used namespaces
+    */
+   private function registerNamespaces() {
+      $autoloader = new wpquads\Autoloader();
+
+      // Autoloader
+      $autoloader->registerNamespaces( array(
+          "wpquads" => array( 
+              QUADS_PLUGIN_DIR,
+              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms',
+              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . 'Elements',
+              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . 'Elements' . DIRECTORY_SEPARATOR . 'Interfaces',
+              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'vi',
+              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'vi' . DIRECTORY_SEPARATOR . 'views',
+              )
+      ) );
+
+
+      // Register namespaces
+      $autoloader->register();
+   }
+   
+      /**
+    * Set a variable to DI with given name
+    * @param string $name
+    * @param mixed $variable
+    * @return $this
+    */
+//   public function set( $name, $variable ) {
+//      // It is a function
+//      if( is_callable( $variable ) )
+//         $variable = $variable();
+//
+//      // Add it to services
+//      $this->services[$name] = $variable;
+//
+//      return $this;
+//   }
+      
 
       public function load_hooks() {
          if( is_admin() && quads_is_plugins_page() ) {
@@ -300,6 +363,9 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
          require_once plugin_dir_path( __FILE__ ) . 'includes/Cron/Cron.php';
          $cron = new quadsCron();
          $cron->schedule_event();
+         
+         // Create vi api endpints and settings
+         self::instance()->vi->setSettings();
 
          // Add Upgraded From Option
          $current_version = get_option( 'quads_version' );
@@ -329,6 +395,14 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
 
          // Add the transient to redirect (not for multisites)
          set_transient( 'quads_activation_redirect', true, 3600 );
+      }
+      
+      /**
+       * Get all wp quads settings
+       * @return array
+       */
+      private function startAdsense(){
+          new wpquads\adsense(get_option( 'quads_settings' ));
       }
 
    }

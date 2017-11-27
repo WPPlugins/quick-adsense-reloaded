@@ -35,6 +35,10 @@ function quads_admin_messages() {
     quads_update_notice_1_5_3();
 
     echo quads_get_vi_notice();
+    
+    echo quads_show_vi_notices();
+    
+    quads_show_ads_txt_notice();
 
     if( quads_is_admin_page() ) {
         echo '<div class="notice notice-error" id="wpquads-adblock-notice" style="display:none;">' . sprintf( __( '<strong><p>You need to deactivate your ad blocker to use WP QUADS settings.</strong> Your ad blocker browser extension is removing WP QUADS css ressources and is breaking the settings screen! Deactivating the ad blocker will resolve it. WP QUADS is used on 60.000 websites and is into focus of the big adblocking companies. That\'s the downside of our success but nothing you need to worry about.</p>', 'quick-adsense-reloaded' ), admin_url() . 'admin.php?page=quads-settings#quads_settingsgeneral_header' ) . '</div>';
@@ -265,7 +269,7 @@ function quads_update_notice() {
  */
 function quads_update_notice_v2(){
 
-    if( quads_is_pro_active() && (version_compare( QUADS_PRO_VERSION, '1.3.6', '<' ) ) ) {
+    if( quads_is_pro_active() && (version_compare( QUADS_PRO_VERSION, '1.3.6', '<' ) ) && quads_is_admin_page() ) {
         $message = sprintf( __( 'You need to update <strong>WP QUADS PRO to version 1.3.6</strong> or higher. Your version of <strong>WP QUADS Pro</strong> is '.QUADS_PRO_VERSION. '.<br>WP QUADS Pro '.QUADS_PRO_VERSION.' supports unlimited amount of ads. <br>Updating requires a valid <a href="%s" target="_new">license key</a>.', 'quick-adsense-reloaded' ), 'https://wpquads.com/#buy-wpquads?utm_source=plugin_notice&utm_medium=admin&utm_campaign=activate_license' );
         ?>
         <div class="notice notice-error">
@@ -403,27 +407,96 @@ function quads_ads_empty() {
  * Return VI admin notice
  * @return string
  */
+//function quads_get_vi_notice() {
+//    if (false !==  get_option ('quads_close_vi_notice') && false == quads_show_vi_notice_again() ) {
+//        return false;
+//    }
+//
+//    $html = '<div class="quads-banner-wrapper">
+//  <section class="quads-banner-content">
+//    <div class="quads-banner-columns">
+//      <main class="quads-banner-main"><p>' . sprintf(__('Available soon: the upcoming update to <strong>WP QUADS</strong> will feature a native video ad unit powered by video intelligence that will results in up to 10x higher revenue (RPM) </p>'
+//                            . '<p><a href="%s" target="_blank" rel="external nofollow">https://www.vi.ai/publisher-video-monetization</a>'), 'https://www.vi.ai/publisher-video-monetization/?utm_source=WordPress&utm_medium=Plugin%20blurb&utm_campaign=wpquads') . '</p></main>
+//      <aside class="quads-banner-sidebar-first"><p><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi_quads_logo.png" width="152" height="70"></p></aside>
+//      <aside class="quads-banner-sidebar-second"><p style="text-align:center;"><a href="https://www.vi.ai/publisher-video-monetization/?utm_source=WordPress&utm_medium=Plugin%20blurb&utm_campaign=wpquads" class="quads-button-primary" target="_blank" rel="external nofollow">Learn More</a><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=show_vi_notice_later" style="line-height:25px;"><br>Show again later</a></p></aside>
+//    </div>
+//          <aside class="quads-banner-close"><div style="margin-top:5px;"><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=close_vi_notice" class="quads-notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></a></div></aside>
+//  </section>
+//</div>';
+//
+//    return $html;
+//}
+/**
+ * Return VI admin notice
+ * @return string
+ */
 function quads_get_vi_notice() {
-    if (false !==  get_option ('quads_close_vi_notice') && false == quads_show_vi_notice_again() ) {
+    global $quads;
+    
+    if (false !==  get_option ('quads_close_vi_welcome_notice') ) {
         return false;
     }
     
-    $content = __("Coming soon: the next update to <strong>WP QUADS</strong> – vi stories from video intelligence.
-A video player that will supply both video content and video advertising. It will increase your revenue by up to 10x. 
-<a href='https://www.vi.ai/frequently-asked-questions-vi-stories-for-wordpress/?utm_source=WordPress&utm_medium=Plugin%20FAQ&utm_campaign=WP%20QUADS' target='_blank' rel='external nofollow'> FAQ</a>");
+    $mail = get_option('admin_email');
+    $domain = $quads->vi->getDomain();
+            
 
-    $html = '<div class="quads-banner-wrapper">
+    $white = '<div class="quads-banner-wrapper">
   <section class="quads-banner-content">
     <div class="quads-banner-columns">
-      <main class="quads-banner-main"><p>' . $content. '</p></main>
-      <aside class="quads-banner-sidebar-first"><p><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi_quads_logo.png" width="152" height="70"></p></aside>
-      <aside class="quads-banner-sidebar-second"><p style="text-align:center;"><a href="https://www.vi.ai/frequently-asked-questions-vi-stories-for-wordpress/?utm_source=WordPress&utm_medium=Plugin%20FAQ&utm_campaign=WP%20QUADS" class="quads-button-primary" target="_blank" rel="external nofollow">Learn More</a><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=show_vi_notice_later" style="line-height:25px;"><br>Show again later</a></p></aside>
+      <main class="quads-banner-main"><p>' .       
+            sprintf(
+__('This update features vi stories from <strong>video intelligence</strong>. This video player will supply you with both video 
+content and video advertising.<br>
+To begin earning, visit the WP QUADS plugin page, <a href="%1$s" target="_blank" class="quads-vi-welcome-white" style="text-decoration: none;border-bottom:3px solid yellow;font-weight: bold;color:black;">sign up</a> to vi stories and <a href="%2$s" class="quads-vi-welcome-white" style="text-decoration: none;border-bottom:3px solid yellow;font-weight: bold;color:black;">place the ad live now!</a> Read the <a href="%3$s" target="_blank">FAQ</a>.
+<p style="font-size:10px;">By clicking <strong>sign up</strong> you agree to send your current domain, email and affiliate ID to video intelligence & WP QUADS</p>', 'quick-adsense-reloaed'),
+'https://www.vi.ai/publisher-registration/?aid=WP_Quads&domain='.$domain.'&email='.$mail.'&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white',
+admin_url() . 'admin.php?page=quads-settings#quads_settingsvi_header',
+'https://www.vi.ai/publisherfaq/?aid=WP_Quads&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white'
+)       
+            . '</p></main>
+      <!--<aside class="quads-banner-sidebar-first"><p><a href="https://www.vi.ai/?utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white"><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi_quads_logo.png" width="168" height="72"></a></p></aside>//-->
+      <aside class="quads-banner-sidebar-second"><p style="text-align:center;"><a href="https://www.vi.ai/?aid=WP_Quads&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white"><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi-logo-white.png" width="168" height="72"></a></p></aside>
     </div>
-          <aside class="quads-banner-close"><div style="margin-top:5px;"><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=close_vi_notice" class="quads-notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></a></div></aside>
+          <aside class="quads-banner-close"><div style="margin-top:5px;"><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=close_vi_welcome_notice" class="quads-notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></a></div></aside>
+  </section>
+</div>';
+    
+    
+    $black = '<div class="quads-banner-wrapper" style="background-color:black;">
+  <section class="quads-banner-content">
+    <div class="quads-banner-columns">
+      <main class="quads-banner-main" style="color:white;"><p>' .       
+            sprintf(
+__('This update features vi stories from <strong>video intelligence</strong>. This video player will supply you with both video 
+content and video advertising.<br>
+To begin earning, visit the WP QUADS plugin page, <a href="%1$s" target="_blank" class="quads-vi-welcome-black" style="text-decoration: none;border-bottom:3px solid yellow;font-weight: bold;color:white;">sign up</a> to vi stories and <a href="%2$s" class="quads-vi-welcome-black" style="text-decoration: none;border-bottom:3px solid yellow;font-weight: bold;color:white;">place the ad live now!</a> Read the <a href="%3$s" target="_blank">FAQ</a>.
+<p style="font-size:10px;">By clicking <strong>sign up</strong> you agree to send your current domain, email and affiliate ID to video intelligence & WP QUADS</p>', 'quick-adsense-reloaded'),
+'https://www.vi.ai/publisher-registration/?aid=WP_Quads&domain='.$domain.'&email='.$mail.'&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white',
+admin_url() . 'admin.php?page=quads-settings#quads_settingsvi_header',
+'https://www.vi.ai/publisherfaq/?aid=WP_Quads&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white'
+)       
+            . '</p></main>
+      <!--<aside class="quads-banner-sidebar-first"><p><a href="https://www.vi.ai/?utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white"><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi_quads_logo.png" width="168" height="72"></a></p></aside>//-->
+      <aside class="quads-banner-sidebar-second"><p style="text-align:center;"><a href="https://www.vi.ai/?aid=WP_Quads&utm_source=Wordpress&utm_medium=wp%20quads&utm_campaign=white"><img src="' . QUADS_PLUGIN_URL . 'assets/images/vi-logo-black.png" width="168" height="72"></a></p></aside>
+    </div>
+          <aside class="quads-banner-close"><div style="margin-top:5px;"><a href="'.admin_url().'admin.php?page=quads-settings&quads-action=close_vi_welcome_notice" class="quads-notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></a></div></aside>
   </section>
 </div>';
 
-    return $html;
+$variant = get_option('quads_vi_variant');
+
+    switch ($variant) {
+        case 'a':
+            return $white;
+            break;
+        case 'b':
+            return $black;
+            break;
+        default:
+            return $white;
+            break;
+    }
 }
 
 /**
@@ -446,4 +519,104 @@ function quads_show_vi_notice_again() {
     if( $diff_intrval >= 0 ) {
         return true;
     }
+}
+
+/**
+ * Show all vi notices
+ */
+function quads_show_vi_notices(){
+    global $quads, $quads_options;
+    
+    if (!quads_is_admin_page())
+        return false;
+    
+    // show ad.txt update notice
+    if (get_transient('quads_vi_ads_txt_notice')) {
+        $notice['message'] = '<strong>ADS.TXT has been added</strong><br><br><strong>WP QUADS</strong> has updated your ads.txt '
+        . 'file with lines that declare video inteligence as a legitmate seller of your inventory and enables you to make more money through video inteligence. <a href="https://www.vi.ai/publisher-video-monetization/?utm_source=WordPress&utm_medium=Plugin%20blurb&utm_campaign=wpquads" target="blank" rel="external nofollow">FAQ</a>';
+        $notice['type'] = 'update-nag';
+        $adsUpdated = new wpquads\template('/includes/vendor/vi/views/notices', $notice);
+        echo $adsUpdated->render();
+    }
+    
+    // show ad.txt update notice
+    if (get_transient('quads_vi_ads_txt_error')) {
+        
+        
+        // Check if adsense is used and add the adsense publisherId to ads.txt blurb as well
+        $adsense = new wpquads\adsense($quads_options);
+        $adsensePublisherId = $adsense->getPublisherID();
+        
+        $adsenseAdsTxtText = '';
+        if ($adsensePublisherId){
+            $adsenseAdsTxtText = "google.com " . $adsensePublisherId . " DIRECT, f08c47fec0942fa0";
+        }
+        
+        // ads.txt content
+        $notice['message'] = "<p><strong>ADS.TXT couldn't be added</strong><br><br>Important note: WP QUADS hasn't been able to update your ads.txt file automatically. Please make sure to enter the following line manually into <br><strong>" . get_home_path() . "ads.txt</strong>:"
+                        . "<p>"
+                        . "<pre>vi.ai " . $quads->vi->getPublisherId() . " DIRECT # 41b5eef6<br>"
+                        . $adsenseAdsTxtText
+                        . "</pre></p>"
+                        . "Only by doing so you are able to make more money through video inteligence.</p>";
+        $notice['type'] = 'error';
+        
+        // render blurb
+        $adsTxtError = new wpquads\template('/includes/vendor/vi/views/notices', $notice);
+        echo $adsTxtError->render();
+    }
+
+}
+
+/**
+ * Show a ads.txt notices
+ */
+function quads_show_ads_txt_notice(){
+    global $quads, $quads_options;
+    
+    if (!quads_is_admin_page())
+        return false;
+    
+    // show ad.txt update notice
+    if (get_transient('quads_ads_txt_notice')) {
+        $notice['message'] = '<strong>ADS.TXT has been added</strong><br><br><strong>WP QUADS</strong> has updated the file '.ABSPATH .'ads.txt '
+        . 'file with lines that declare Google.com as a legitmate seller of your inventory and is recommended setting by AdSense.<br><a href="https://wpquads.com/make-more-revenue-by-using-an-ads-txt-in-your-website-root-domain/" target="blank" rel="external nofollow">What is ads.txt?</a>';
+        $notice['type'] = 'update-nag';
+        $notice['action'] = 'close_ads_txt_notice';
+        $adsUpdated = new wpquads\template('/includes/admin/views/notices', $notice);
+        echo $adsUpdated->render();
+    }
+    
+    // show ads.txt error notice
+    if (get_transient('close_ads_txt_error')) {
+        
+        // Check if adsense is used and add the adsense publisherId to ads.txt blurb as well
+        $adsense = new wpquads\adsense($quads_options);
+        $adsensePublisherId = $adsense->getPublisherID();
+        
+        $adsenseAdsTxtText = '';
+        if ($adsensePublisherId){
+            $adsenseAdsTxtText = "google.com " . $adsensePublisherId . " DIRECT, f08c47fec0942fa0";
+        }
+        
+        $viAdsTxtText = '';
+        if ($quads->vi->getPublisherId()) {
+            $viAdsTxtText = $quads->vi->getAdsTxtContent();
+        }
+
+        // ads.txt content
+        $notice['message'] = "<p><strong>ADS.TXT couldn't be updated</strong><br><br>Important note: WP QUADS hasn't been able to update your ads.txt file automatically. Please make sure to enter the following line manually into <strong>" . get_home_path() . "ads.txt</strong>:"
+                        . "<p>"
+                        . "<pre>".$viAdsTxtText."<br>"
+                        . $adsenseAdsTxtText
+                        . "</pre></p>"
+                        . "Only by doing so AdSense ads are shown on your site.</p>";
+        $notice['type'] = 'error';
+        $notice['action'] = 'quads_ads_txt_error';
+        
+        // render blurb
+        $adsTxtError = new wpquads\template('/includes/admin/views/notices', $notice);
+        echo $adsTxtError->render();
+    }
+
 }

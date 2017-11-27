@@ -985,3 +985,206 @@ p.submit{
     width: 20px;
     -webkit-font-smoothing: antialiased;
 }
+
+.quads-widget-buttons {
+    float:right;
+}
+.quads-widget-buttons a{
+    min-width: 80px;text-align: center;font-weight: 600;
+}
+
+#quads-vi-widget ul {
+    margin: 0;
+    margin-left:25px;
+    padding: 0;
+    background: #fff;
+    float: none;
+    padding-top: 0px;
+    list-style-type: square;
+}
+
+#quads-vi-signup-fullscreen{
+    display:none;
+    z-index: 999999;
+    box-sizing:border-box;
+    -webkit-box-sizing:border-box;
+    -moz-box-sizing:border-box;
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color:#f0f0f0;
+
+}
+
+#quads-vi-signup-container {
+    width:99%;
+    height:99%;
+    max-width:868px;
+    max-height:552px;
+}
+
+#quads-vi-close{
+    cursor:pointer;
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    overflow: hidden;
+    float: right;
+    margin-right: 20px;
+    margin-top: 20px;
+}
+
+#quads-vi-close::before, #quads-vi-close::after {
+    content: '';
+    position: absolute;
+    height: 2px;
+    width: 100%;
+    top: 50%;
+    left: 0;
+    margin-top: -1px;
+    background: #7d7d7d;
+}
+
+#quads-vi-close::before  {
+    -webkit-transform: rotate(45deg);
+    -moz-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    -o-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+#quads-vi-close::after  {
+    -webkit-transform: rotate(-45deg);
+    -moz-transform: rotate(-45deg);
+    -ms-transform: rotate(-45deg);
+    -o-transform: rotate(-45deg);
+    transform: rotate(-45deg);
+}
+
+
+#quads-vi-signup-fullscreen iframe{
+    width:100%;
+    height:100%;
+    z-index: 999999;
+    display: block;
+    background:#FFF;
+    border:none;
+}
+
+.quads-spinner {
+background: url('/wp-admin/images/spinner.gif') no-repeat;
+background-size: 16px 16px;
+display: none;
+float: left;
+opacity: .7;
+filter: alpha(opacity=70);
+width: 160px;
+height: 16px;
+margin: 5px 5px 0;
+clear:both;
+}
+
+#quads-vi-revenue-wrapper{
+    margin-top: 10px;
+    min-width: 565px;
+    min-height: 350px;
+}
+
+#quads-vi-revenue-sum {
+    font-weight: bold;
+    font-size: 36px;
+}
+
+#quads-vi-revenue-sum-wrapper{
+    margin-top: 20px;
+    line-height: 26px;
+}
+
+#quads-vi-customize-player label {
+    display:inline-block;
+    width:170px;
+    color:black;
+    font-weight: 500;
+}
+#quads-vi-shortcodes label {
+    display:inline-block;
+    width:170px;
+}
+#quads-vi-save-settings {
+margin-top:20px;
+}
+
+#quads-vi-welcome ul {
+    float:none;
+    list-style: square;
+    margin-left:25px;
+}
+
+.quads-tooltip {
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background-color: #e7db00;
+    width: 15px;
+    height: 15px;
+    display: inline-block;
+    position: relative;
+    top: 4px;
+    margin-top: -4px;
+    cursor: pointer;
+    margin-left: 2px;
+}
+
+.quads-tooltip:after {
+    height: 20px;
+    font-family: sans-serif;
+    content: "?";
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    left: 4px;
+    top:-2px;
+    position: absolute;
+}
+
+.quads-tooltip-message {
+    padding: 10px;
+    border: 1px solid #FBFBFB;
+    border-radius: 2px;
+    background-color: #F8F8F8;
+    position: absolute;
+    max-width: 500px;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 0 5px rgba(0,0,0,.2);
+    font-weight: 400;
+}
+
+#quads-vi-layout label{
+    width: 100px;
+}
+
+#quads_vi_ads-ads-1-align-left-label{
+    content: url('../images/align_left.png');
+}
+#quads_vi_ads-ads-1-align-right-label{
+    content: url('../images/align_right.png');
+}
+#quads_vi_ads-ads-1-align-middle-label{
+    content: url('../images/align_middle.png');
+}
+
+/*.quads-vi-welcome-white {
+    text-decoration: underline;
+    border-bottom:3px solid yellow;
+    font-weight: bold;
+    color:black;
+}
+.quads-vi-welcome-black {
+    text-decoration: underline;
+    border-bottom:3px solid yellow;
+    font-weight: bold;
+    color:white;
+}*/

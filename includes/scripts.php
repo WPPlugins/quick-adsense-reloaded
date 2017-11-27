@@ -56,7 +56,7 @@ function quads_load_admin_scripts( $hook ) {
     if( !apply_filters( 'quads_load_admin_scripts', quads_is_admin_page(), $hook ) ) {
         return;
     }
-    global $wp_version;
+    global $wp_version, $quads;
     
     $js_dir = QUADS_PLUGIN_URL . 'assets/js/';
     $css_dir = QUADS_PLUGIN_URL . 'assets/css/';
@@ -68,16 +68,29 @@ function quads_load_admin_scripts( $hook ) {
     // These have to be global
     wp_enqueue_script( 'quads-admin-ads', $js_dir . 'ads.js', array('jquery'), QUADS_VERSION, false );
     wp_enqueue_script( 'quads-admin-scripts', $js_dir . 'quads-admin' . $suffix . '.js', array('jquery'), QUADS_VERSION, false );
+    wp_enqueue_script( 'quads-jscolor', $js_dir . 'jscolor' . $suffix . '.js', array(), QUADS_VERSION, false );
     wp_enqueue_script( 'jquery-chosen', $js_dir . 'chosen.jquery' . $suffix . '.js', array('jquery'), QUADS_VERSION, false );
     wp_enqueue_script( 'jquery-form' );
+
+    $vi_dir = QUADS_PLUGIN_URL . 'includes/vendor/vi/public/js/';
+    wp_enqueue_script('quads-vi', $vi_dir . 'vi.js', array(), QUADS_VERSION, false);
+
     
     wp_enqueue_style( 'quads-admin', $css_dir . 'quads-admin' . $suffix . '.css', QUADS_VERSION );
     wp_enqueue_style( 'jquery-chosen', $css_dir . 'chosen' . $suffix . '.css', QUADS_VERSION );
-
+    
+    $signupURL = $quads->vi->getSettings()->data->signupURL;
+    
     wp_localize_script( 'quads-admin-scripts', 'quads', array(
         'nonce' => wp_create_nonce( 'quads_ajax_nonce' ),
         'error' => __( "error", 'quick-adsense-reloaded' ),
         'path' => get_option( 'siteurl' ),
+        'vi_revenue' => !empty($quads->vi->getRevenue()->mtdReport) ? $quads->vi->getRevenue()->mtdReport : '',
+        'vi_login_url' => $quads->vi->getLoginURL(),
+        'vi_signup_url' => !empty($signupURL) ? $signupURL : '',
+        'domain' => $quads->vi->getDomain(),
+        'email' => get_option('admin_email'),
+        'aid' => 'WP_Quads'
     ) );
 }
 
