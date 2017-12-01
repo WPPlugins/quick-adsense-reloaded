@@ -507,22 +507,57 @@ class adSettings {
         // bg_color
         $element = new Text('quads_vi_ads[ads][1][bg_color]', array("class" => "jscolor"), array());
         $this->form->add(
-                $element->setLabel("Background Color")->setDefault(isset($settings->bg_color) ? $settings->bg_color : '')
+                $element->setLabel("Background Color")->setDefault(isset($settings->bg_color) ? $settings->bg_color : 'fafafa')
         );
         // text_color
         $element = new Text('quads_vi_ads[ads][1][text_color]', array("class" => "jscolor"), array());
         $this->form->add(
-                $element->setLabel("Text Color")->setDefault(isset($settings->text_color) ? $settings->text_color : '')
+                $element->setLabel("Text Color")->setDefault(isset($settings->text_color) ? $settings->text_color : '000000')
         );
         // txt_font_family
         $element = new Select('quads_vi_ads[ads][1][txt_font_family]', $this->vi->getFontFamily(), array() );
         $this->form->add(
-                $element->setLabel("Text Font Family")->setDefault(isset($settings->txt_font_family) ? $settings->txt_font_family : '')
+                $element->setLabel("Text Font Family")->setDefault(isset($settings->txt_font_family) ? $settings->txt_font_family : 'Verdana')
         );
         // font_size
-        $element = new Numerical('quads_vi_ads[ads][1][font_size]', array());
+//        $element = new Numerical('quads_vi_ads[ads][1][font_size]', array());
+//        $this->form->add(
+//                $element->setLabel("Text Font Size")->setDefault(!empty($settings->font_size) ? $settings->font_size : '')
+//        );
+        // font_size
+        $element = new Select('quads_vi_ads[ads][1][font_size]', array(
+            '8' => '8', 
+            '9' => '9', 
+            '10' => '10', 
+            '11' => '11',
+            '12' => '12',
+            '13' => '13',
+            '14' => '14',
+            '15' => '15',
+            '16' => '16',
+            '17' => '17',
+            '18' => '18',
+            '19' => '19',
+            '20' => '20',
+            '21' => '21',
+            '22' => '22',
+            '23' => '23',
+            '24' => '24',
+            '25' => '25',
+            '26' => '26',
+            '27' => '27',
+            '28' => '28',
+            '29' => '29',
+            '30' => '30',
+            '31' => '31',
+            '32' => '32',
+            '33' => '33',
+            '34' => '34',
+            '35' => '35',
+            '36' => '36',
+            ));
         $this->form->add(
-                $element->setLabel("Text Font Size")->setDefault(isset($settings->font_size) ? $settings->font_size : 12)
+                $element->setLabel("Text Font Size")->setDefault(!empty($settings->font_size) ? $settings->font_size : '')
         );
         // optional1
         $element = new Text('quads_vi_ads[ads][1][optional1]', array());
@@ -554,11 +589,30 @@ class adSettings {
                 $element->setLabel("align")->setDefault(isset($settings->align) ? $settings->align : '')
         );
       
-        
+        // Margin Top
+        $element = new Numerical('quads_vi_ads[ads][1][marginTop]', array());
+        $this->form->add(
+                $element->setLabel("Top")->setDefault(isset($settings->marginTop) ? $settings->marginTop : '0')
+        );
+        // Margin Right
+        $element = new Numerical('quads_vi_ads[ads][1][marginRight]', array());
+        $this->form->add(
+                $element->setLabel("Top")->setDefault(isset($settings->marginRight) ? $settings->marginRight : '0')
+        );
+        // Margin Bottom
+        $element = new Numerical('quads_vi_ads[ads][1][marginBottom]', array());
+        $this->form->add(
+                $element->setLabel("Top")->setDefault(isset($settings->marginBottom) ? $settings->marginBottom : '0')
+        );
+        // Margin Left
+        $element = new Numerical('quads_vi_ads[ads][1][marginLeft]', array());
+        $this->form->add(
+                $element->setLabel("Top")->setTooltip('Create some distance between the video content and text elements on your page. Values around 10 and more are looking nice but this also depends on your theme and what you personally prefer;)')->setDefault(isset($settings->marginLeft) ? $settings->marginLeft : '0')
+        );
         
         // Position
         $options = array(
-            'notShown' => 'Do not show vi ad',
+            'notShown' => 'No Automatic',
             'abovePost' => 'Above Content',
             'middlePost' => 'Middle of Content',
             'belowPost' => 'Below of Content'
@@ -579,6 +633,16 @@ class adSettings {
                 setDefault(isset($settings->excludedPostTypes) ? $settings->excludedPostTypes : 'noPostTypes')
         );
         
+        // Condition Extra Pages
+        $options = array_merge (array('noExtraPages' => 'Exclude nothing'), array('homePage' => 'Home Page'));
+                            
+        $element = new SelectMultiple('quads_vi_ads[ads][1][excludedExtraPages]', $options);
+        $this->form->add(
+                $element->setLabel("Exclude Extra Pages")->
+                setTooltip("Never show vi video ad on these extra pages. Select multiple values by holding down ctrl key.")->
+                setDefault(isset($settings->excludedExtraPages) ? $settings->excludedExtraPages : 'noExtraPages')
+        );
+        
         // Hide Ads On Posts
         $element = new Text('quads_vi_ads[ads][1][excludedPostIds]', array());
         $this->form->add(
@@ -586,6 +650,7 @@ class adSettings {
                 setTooltip("Exclude ads from beeing shown on specific pages by adding comma separated post ids here.")->
                 setDefault(isset($settings->excludedPostIds) ? $settings->excludedPostIds : '')
         );
+
         
          // Condition User Roles
         $options = array_merge (array('noUserRoles' => 'Exclude nothing'), $this->quads_get_user_roles());                  

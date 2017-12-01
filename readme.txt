@@ -9,7 +9,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: adsense, ads, ad, google adsense, advertising, amp, ad injection, ad inserter, ad manager
 Requires at least: 3.6+
 Tested up to: 4.9
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 
 Quick Adsense Reloaded! Quickest way to insert Google AdSense & other ads into your website. Google AdSense integration with Google AMP support
 
@@ -129,6 +129,22 @@ Alternative Installation:
 
 == Changelog == 
 
+= 1.7.2 =
+* New: Add Home Page condition for vi
+* New: Add margin option for vi video ad
+* Fix: Remove undefined var notice
+* Fix: Remove debugging output
+* Fix: vi login sometimes not automatically redirect
+* Fix: use correct default values for vi settings if they are empty
+* Fix: Use correct tier2 iab category depending on tier1 selection
+* Fix: missing comma in ads.txt google adsense entry
+* Fix: Do not show vi ad on feed, 404, category, archive and search pages
+* Fix: Missing excerpt and content on category and archiv pages
+* Fix: vi font Size default value can be empty
+* Fix: Do not show vi ads when user is logged out of vi
+* Tweak: Remove validate ad settings button
+* Tweak: Remove not necessary admin notices
+
 = 1.7.1 =
 * Fix: adsense ads are not shown after activation of vi because of incomplete ads.txt
 
@@ -210,5 +226,5 @@ Complete changelog: https://wpquads.com/changelog
 
 == Upgrade Notice ==
 
-= 1.7.1 =
-1.7.1 New: Implementation of video ads by the SSP vi - video intelligence.
+= 1.7.2 =
+1.7.2 New: This update is highly recommended. It fixes serious issues which led to missing content elements.

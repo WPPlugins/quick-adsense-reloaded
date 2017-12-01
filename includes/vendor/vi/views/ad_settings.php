@@ -56,8 +56,18 @@
             <br>
             <?php echo $form->get()->render("quads_vi_ads[ads][1][align]"); ?>
             <br>
+            <br>
+            Margin Top: <?php echo $form->get()->render("quads_vi_ads[ads][1][marginTop]");             ?>px &nbsp;
+            Right: <?php echo $form->get()->render("quads_vi_ads[ads][1][marginRight]");  ?>px &nbsp;
+            Bottom: <?php echo $form->get()->render("quads_vi_ads[ads][1][marginBottom]");  ?> px &nbsp;
+            Left: <?php echo $form->get()->render("quads_vi_ads[ads][1][marginLeft]");   ?> px
+            <?php echo $form->get()->tooltip("quads_vi_ads[ads][1][marginLeft]"); ?>
+
+
+            <br>
         </div>
-        <h3 style="margin-bottom:8px;">Automatic Integration</h3>
+        <div id="quads_vi_automatic_integration">
+        <h3 style="margin-bottom:8px;">Automatic Placement</h3>
         <div style="border-top: 1px solid #c3c3c3;"></div>
         <h3>Where:</h3>
 
@@ -74,6 +84,12 @@
         ?>
         <br>
         <?php
+        echo $form->get()->label("quads_vi_ads[ads][1][excludedExtraPages]");
+        echo $form->get()->render("quads_vi_ads[ads][1][excludedExtraPages]");
+        echo $form->get()->tooltip("quads_vi_ads[ads][1][excludedExtraPages]");
+        ?>
+        <br>
+        <?php
         echo $form->get()->label("quads_vi_ads[ads][1][excludedUserRoles]");
         echo $form->get()->render("quads_vi_ads[ads][1][excludedUserRoles]");
         echo $form->get()->tooltip("quads_vi_ads[ads][1][excludedUserRoles]");
@@ -86,6 +102,7 @@
         ?>
         <br>
         <br>
+    </div>
         <div id="quads-vi-save-notice"><span class="quads-spinner" style="float:none;"></span></div>
         <div id="quads-vi-save-settings">
             <input type="submit" id="quads_vi_save_settings_submit" style="" class='button button-primary' value="Save Video Settings">
@@ -93,7 +110,7 @@
 
     </div>
     <div id="quads-vi-shortcodes">
-        <h4 style="font-weight: 500;font-size:18px;color:black;">Manual Integration</h4>
+        <h4 style="font-weight: 500;font-size:18px;color:black;">Manual Placement</h4>
         <label>Shortcode:</label>
         <input readonly="" id="quads_shortcode_1" type="text" onclick="this.focus();
                 this.select()" value="[quadsvi id=1]" title="Optional: Copy and paste the shortcode into the post editor, click below then press Ctrl + C (PC) or Cmd + C (Mac).">
