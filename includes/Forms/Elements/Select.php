@@ -1,7 +1,7 @@
 <?php
-namespace wpquads;
+namespace quads;
 
-//use wpquads\includes\Forms\ElementsWithOptions;
+//use quads\includes\Forms\ElementsWithOptions;
 
 /**
  * Class Select
@@ -54,6 +54,6 @@ class Select extends ElementsWithOptions
      */
     public function render()
     {
-        return ($this->renderFile) ? @file_get_contents($this->renderFile) : $this->prepareOutput();
+        return ( $this->renderFile ) ? quads_local_file_get_contents( $this->renderFile ) : $this->prepareOutput();
     }
 }

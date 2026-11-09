@@ -41,8 +41,8 @@ class QUADS_HTML_Elements {
 			'chosen'           => false,
 			'placeholder'      => null,
 			'multiple'         => false,
-			'show_option_all'  => _x( 'All', 'all dropdown items', 'easy-digital-downloads' ),
-			'show_option_none' => _x( 'None', 'no dropdown items', 'easy-digital-downloads' )
+			'show_option_all'  => _x( 'All', 'all dropdown items', 'quick-adsense-reloaded' ),
+			'show_option_none' => _x( 'None', 'no dropdown items', 'quick-adsense-reloaded' )
 		);
 
 		$args = wp_parse_args( $args, $defaults );
@@ -181,7 +181,7 @@ class QUADS_HTML_Elements {
 		$data = '';
 		if ( ! empty( $args['data'] ) ) {
 			foreach ( $args['data'] as $key => $value ) {
-				$data .= 'data-' . $key . '="' . $value . '" ';
+				$data .= 'data-' . esc_attr( $key ) . '="' . esc_attr( $value ) . '" ';
 			}
 		}
 
@@ -247,7 +247,7 @@ class QUADS_HTML_Elements {
 
 			$output .= '<label class="quads-label" for="quads-' . sanitize_key( $args['name'] ) . '">' . esc_html( $args['label'] ) . '</label>';
 
-			$output .= '<textarea name="' . esc_attr( $args['name'] ) . '" id="' . esc_attr( $args['name'] ) . '" class="' . $args['class'] . '"' . $disabled . '>' . esc_attr( $args['value'] ) . '</textarea>';
+			$output .= '<textarea name="' . esc_attr( $args['name'] ) . '" id="' . esc_attr( $args['name'] ) . '" class="' . $args['class'] . '"' . $disabled . '>' . esc_textarea( $args['value'] ) . '</textarea>';
 
 			if ( ! empty( $args['desc'] ) ) {
 				$output .= '<span class="quads-description">' . esc_html( $args['desc'] ) . '</span>';
@@ -271,10 +271,10 @@ class QUADS_HTML_Elements {
 	 * @return string $output Year dropdown
 	 */
 	public function year_dropdown( $name = 'year', $selected = 0, $years_before = 5, $years_after = 0 ) {
-		$current     = date( 'Y' );
+		$current     = gmdate( 'Y' );
 		$start_year  = $current - absint( $years_before );
 		$end_year    = $current + absint( $years_after );
-		$selected    = empty( $selected ) ? date( 'Y' ) : $selected;
+		$selected    = empty( $selected ) ? gmdate( 'Y' ) : $selected;
 		$options     = array();
 
 		while ( $start_year <= $end_year ) {
@@ -305,7 +305,7 @@ class QUADS_HTML_Elements {
 	public function month_dropdown( $name = 'month', $selected = 0 ) {
 		$month   = 1;
 		$options = array();
-		$selected = empty( $selected ) ? date( 'n' ) : $selected;
+		$selected = empty( $selected ) ? gmdate( 'n' ) : $selected;
 
 		while ( $month <= 12 ) {
 			$options[ absint( $month ) ] = quads_month_num_to_name( $month );

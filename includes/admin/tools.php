@@ -24,11 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  * @return      void
  */
 function quads_tools_page() {
-	$active_tab = isset( $_GET['tab'] ) ? $_GET['tab'] : 'import_export';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended --Reason: This is a dependent function being called to load the tools page where all security measurament is done.
+	$active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ): 'import_export';
 ?>
 	<div class="wrap">
-		<?php screen_icon(); ?>
-		<h2 class="nav-tab-wrapper">
+		<h2 class="quads-nav-tab-wrapper">
 			<?php
 			foreach( quads_get_tools_tabs() as $tab_id => $tab_name ) {
 
@@ -40,8 +40,8 @@ function quads_tools_page() {
 					'quads-message'
 				), $tab_url );
 
-				$active = $active_tab == $tab_id ? ' nav-tab-active' : '';
-				echo '<a href="' . esc_url( $tab_url ) . '" title="' . esc_attr( $tab_name ) . '" class="nav-tab' . $active . '">' . esc_html( $tab_name ) . '</a>';
+				$active = $active_tab == $tab_id ? ' quads-nav-tab-active' : '';
+				echo '<a href="' . esc_url( $tab_url ) . '" title="' . esc_attr( $tab_name ) . '" class="quads-nav-tab' . esc_attr( $active ) . '">' . esc_html( $tab_name ) . '</a>';
 
 			}
 			?>
@@ -65,8 +65,8 @@ function quads_tools_page() {
 function quads_get_tools_tabs() {
 
 	$tabs                  = array();
-	$tabs['import_export'] = __( 'Import/Export', 'quick-adsense-reloaded' );
-       $tabs['system_info'] = __( 'System Info', 'quick-adsense-reloaded' );
+	$tabs['import_export'] = esc_html__( 'Import/Export', 'quick-adsense-reloaded' );
+       $tabs['system_info'] = esc_html__( 'System Info', 'quick-adsense-reloaded' );
 
 	return apply_filters( 'quads_tools_tabs', $tabs );
 }
@@ -90,31 +90,31 @@ function quads_tools_import_export_display() {
         <!-- We have to close the old form first//-->
 
 	<div class="quads-postbox">
-		<h3><span><?php _e( 'Export Settings', 'quick-adsense-reloaded' ); ?></span></h3>
+		<h3><span><?php esc_html_e( 'Export Settings', 'quick-adsense-reloaded' ); ?></span></h3>
 		<div class="inside">
-			<p><?php _e( 'Export the Quick AdSense Reloaded settings for this site as a .json file. This allows you to easily import the configuration into another site.', 'quick-adsense-reloaded' ); ?></p>
-			<form method="post" action="<?php echo admin_url( 'admin.php?page=quads-settings&tab=imexport' ); ?>" id="quads-export-settings">
+			<p><?php esc_html_e( 'Export the Quick AdSense Reloaded settings for this site as a .json file. This allows you to easily import the configuration into another site.', 'quick-adsense-reloaded' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=quads-settings&tab=imexport' ) ); ?>" id="quads-export-settings">
 				<p><input type="hidden" name="quads-action" value="export_settings" /></p>
 				<p>
 					<?php wp_nonce_field( 'quads_export_nonce', 'quads_export_nonce' ); ?>
-					<?php submit_button( __( 'Export', 'quick-adsense-reloaded' ), 'primary', 'submit', false ); ?>
+					<?php submit_button( esc_html__( 'Export', 'quick-adsense-reloaded' ), 'primary', 'submit', false ); ?>
 				</p>
 			</form>
 		</div><!-- .inside -->
 	</div><!-- .postbox -->
 
 	<div class="quads-postbox">
-		<h3><span><?php _e( 'Import Settings', 'quick-adsense-reloaded' ); ?></span></h3>
+		<h3><span><?php esc_html_e( 'Import Settings', 'quick-adsense-reloaded' ); ?></span></h3>
 		<div class="inside">
-			<p><?php _e( 'Import the Quick AdSense Reloaded settings from a .json file. This file can be obtained by exporting the settings on another site using the form above.', 'quick-adsense-reloaded' ); ?></p>
-			<form method="post" enctype="multipart/form-data" action="<?php echo admin_url( 'admin.php?page=quads-settings&tab=imexport' ); ?>">
+			<p><?php esc_html_e( 'Import the Quick AdSense Reloaded settings from a .json file. This file can be obtained by exporting the settings on another site using the form above.', 'quick-adsense-reloaded' ); ?></p>
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin.php?page=quads-settings&tab=imexport' ) ); ?>">
 				<p>
 					<input type="file" name="import_file"/>
 				</p>
 				<p>
 					<input type="hidden" name="quads-action" value="import_settings" />
 					<?php wp_nonce_field( 'quads_import_nonce', 'quads_import_nonce' ); ?>
-					<?php submit_button( __( 'Import', 'quick-adsense-reloaded' ), 'secondary', 'submit', false ); ?>
+					<?php submit_button( esc_html__( 'Import', 'quick-adsense-reloaded' ), 'secondary', 'submit', false ); ?>
 				</p>
 			</form>
 		</div><!-- .inside -->
@@ -146,7 +146,7 @@ function quads_tools_import_export_process_export() {
 	if( empty( $_POST['quads_export_nonce'] ) )
 		return;
 
-	if( ! wp_verify_nonce( $_POST['quads_export_nonce'], 'quads_export_nonce' ) )
+	if( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['quads_export_nonce'] ) ), 'quads_export_nonce' ) )
 		return;
 
 	if( ! current_user_can( 'manage_options' ) )
@@ -157,12 +157,14 @@ function quads_tools_import_export_process_export() {
 
 	ignore_user_abort( true );
 
-	if ( ! quads_is_func_disabled( 'set_time_limit' ) )
+	if ( ! quads_is_func_disabled( 'set_time_limit' ) ){
+		/* phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged */
 		@set_time_limit( 0 );
+	}
 
 	nocache_headers();
 	header( 'Content-Type: application/json; charset=utf-8' );
-	header( 'Content-Disposition: attachment; filename=' . apply_filters( 'quads_settings_export_filename', 'quads-settings-export-' . date( 'm-d-Y' ) ) . '.json' );
+	header( 'Content-Disposition: attachment; filename=' . apply_filters( 'quads_settings_export_filename', 'quads-settings-export-' . gmdate( 'm-d-Y' ) ) . '.json' );
 	header( "Expires: 0" );
 
 	echo json_encode( $settings );
@@ -210,25 +212,25 @@ function quads_object_to_array( $data ) {
 function quads_tools_import_export_process_import() {
 	if( empty( $_POST['quads_import_nonce'] ) )
 		return;
-
-	if( ! wp_verify_nonce( $_POST['quads_import_nonce'], 'quads_import_nonce' ) )
+	/* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash */
+	if( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['quads_import_nonce'] ) ), 'quads_import_nonce' ) )
 		return;
 
 	if( ! current_user_can( 'update_plugins' ) )
 		return;
 
-    if( quads_get_file_extension( $_FILES['import_file']['name'] ) != 'json' ) {
-        wp_die( __( 'Please upload a valid .json file', 'quick-adsense-reloaded' ) );
+    if( isset($_FILES['import_file']['name'] ) && quads_get_file_extension( sanitize_text_field( $_FILES['import_file']['name'] ) ) != 'json' ) {
+        wp_die( esc_html__( 'Please upload a valid .json file', 'quick-adsense-reloaded' ) );
     }
 
-	$import_file = $_FILES['import_file']['tmp_name'];
+	$import_file = ( isset( $_FILES['import_file']['tmp_name'] ) )? sanitize_text_field( $_FILES['import_file']['tmp_name'] ) : '';
 
 	if( empty( $import_file ) ) {
-		wp_die( __( 'Please upload a file to import', 'quick-adsense-reloaded' ) );
+		wp_die( esc_html__( 'Please upload a file to import', 'quick-adsense-reloaded' ) );
 	}
 
 	// Retrieve the settings from the file and convert the json object to an array
-	$settings = quads_object_to_array( json_decode( file_get_contents( $import_file ) ) );
+	$settings = quads_object_to_array( json_decode( quads_local_file_get_contents( $import_file ) ) );
 
 	update_option( 'quads_settings', $settings );
 
@@ -253,7 +255,7 @@ function quads_tools_sysinfo_display() {
         
 ?>
 	<!--<form action="<?php //echo esc_url( admin_url( 'admin.php?page=quads-settings&tab=system_info' ) ); ?>" method="post" dir="ltr">//-->
-		<textarea readonly="readonly" onclick="this.focus(); this.select()" id="system-info-textarea" name="quads-sysinfo" title="To copy the system info, click below then press Ctrl + C (PC) or Cmd + C (Mac)."><?php echo quads_tools_sysinfo_get(); ?></textarea>
+		<textarea readonly="readonly" onclick="this.focus(); this.select()" id="system-info-textarea" name="quads-sysinfo" title="To copy the system info, click below then press Ctrl + C (PC) or Cmd + C (Mac)."><?php /* phpcs:ignore 	WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is done in quads_tools_sysinfo_get() function */ echo quads_tools_sysinfo_get(); ?></textarea>
 		<!--
                 <p class="submit">
 			<input type="hidden" name="quads-action" value="download_sysinfo" />-->
@@ -261,7 +263,8 @@ function quads_tools_sysinfo_display() {
 		<!--</p>//-->
 	<!--</form>//-->
 <?php
-       echo '<br>' . quads_render_backup_settings(); 
+    // phpcs:ignore 	WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: Escaping is done in quads_tools_sysinfo_get() function
+    echo '<br>' . quads_render_backup_settings(); 
 
 }
 add_action( 'quads_tools_tab_system_info', 'quads_tools_sysinfo_display' );
@@ -276,10 +279,10 @@ function quads_render_backup_settings(){
 	}
        
        $settings = json_encode(get_option('quads_settings_1_5_2'));
-       echo '<h3>' . __('Backup data from WP QUADS 1.5.2', 'quick-adsense-reloaded') .  '</h3>' . __('Copy and paste this data into an empty text file with extension *.json');       
+       echo '<h3>' . esc_html__('Backup data from WP QUADS 1.5.2', 'quick-adsense-reloaded') .  '</h3>' . esc_html__('Copy and paste this data into an empty text file with extension *.json', 'quick-adsense-reloaded');       
        ?>
 
-       <textarea readonly="readonly" onclick="this.focus(); this.select()" id="backup-settings-textarea" name="quads-backupsettings" title="To copy the backup settings info, click below then press Ctrl + C (PC) or Cmd + C (Mac)."><?php echo $settings; ?></textarea>
+       <textarea readonly="readonly" onclick="this.focus(); this.select()" id="backup-settings-textarea" name="quads-backupsettings" title="To copy the backup settings info, click below then press Ctrl + C (PC) or Cmd + C (Mac)."><?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped */ echo $settings; ?></textarea>
 <?php
 }
 
@@ -296,13 +299,14 @@ function quads_render_backup_settings(){
 function quads_tools_sysinfo_get() {
 	global $wpdb, $quads_options;
 
-	if( !class_exists( 'Browser' ) )
+	if( !class_exists( 'QUADS_Browser' ) )
 		require_once QUADS_PLUGIN_DIR . 'includes/libraries/browser.php';
 
-	$browser = new Browser();
+	$browser = new QUADS_Browser();
 
 	// Get theme info
 	if( get_bloginfo( 'version' ) < '3.4' ) {
+		// phpcs:ignore WordPress.WP.DeprecatedFunctions.get_theme_dataFound
 		$theme_data = get_theme_data( get_stylesheet_directory() . '/style.css' );
 		$theme      = $theme_data['Name'] . ' ' . $theme_data['Version'];
 	} else {
@@ -381,7 +385,9 @@ function quads_tools_sysinfo_get() {
 
 	// WordPress active plugins
 	$return .= "\n" . '-- WordPress Active Plugins' . "\n\n";
-	
+	 if ( ! function_exists( 'get_plugins' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
 	$plugins = get_plugins();
 	$active_plugins = get_option( 'active_plugins', array() );
 
@@ -430,7 +436,9 @@ function quads_tools_sysinfo_get() {
 	$return .= "\n" . '-- Webserver Configuration' . "\n\n";
 	$return .= 'PHP Version:              ' . PHP_VERSION . "\n";
 	$return .= 'MySQL Version:            ' . $wpdb->db_version() . "\n";
-	$return .= 'Webserver Info:           ' . $_SERVER['SERVER_SOFTWARE'] . "\n";
+	if( isset( $_SERVER['SERVER_SOFTWARE'] )){
+		$return .= 'Webserver Info:           ' . sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) . "\n";
+	}
 
 	$return  = apply_filters( 'quads_sysinfo_after_webserver_config', $return );
 
@@ -469,15 +477,17 @@ function quads_tools_sysinfo_get() {
  */
 function quads_tools_sysinfo_download() {
     
-        if( ! current_user_can( 'update_plugins' ) )
-		return;
+    if( ! current_user_can( 'update_plugins' ) ) return;
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing --Reason: This is a dependent function
+    if( ! isset( $_POST['quads-sysinfo'] ) ) return;
     
 	nocache_headers();
 
 	header( 'Content-Type: text/plain' );
 	header( 'Content-Disposition: attachment; filename="quads-system-info.txt"' );
 
-	echo wp_strip_all_tags( $_POST['quads-sysinfo'] );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing --Reason: This is a dependent function
+	echo esc_html( wp_strip_all_tags( wp_unslash( $_POST['quads-sysinfo'] ) ) );
 	wp_die();
 }
 add_action( 'quads_download_sysinfo', 'quads_tools_sysinfo_download' );
@@ -499,17 +509,17 @@ function quads_import_quick_adsense_settings(){
 	do_action( 'quads_import_quick_adsense_settings_before' );
 ?>
 	<div class="quads-postbox" id="quads-import-settings">
-		<h3><span><?php _e( 'Import from Quick AdSense', 'quick-adsense-reloaded' ); ?></span></h3>
+		<h3><span><?php esc_html_e( 'Import from Quick AdSense', 'quick-adsense-reloaded' ); ?></span></h3>
 		<div class="inside">
-			<p><?php _e( 'Import the settings for Quick AdSense Reloaded from Quick AdSense v. 1.9.2.', 'quick-adsense-reloaded' ); ?></p>
+			<p><?php esc_html_e( 'Import the settings for Quick AdSense Reloaded from Quick AdSense v. 1.9.2.', 'quick-adsense-reloaded' ); ?></p>
 			
 			<!--
-                        <form id="quads_quick_adsense_input" method="post" action="<?php echo admin_url( 'admin.php?page=quads-settings&tab=imexport' ); ?>" onsubmit="return confirm('Importing the settings from Quick AdSense will overwrite all your current settings. Are you sure?');">
+                        <form id="quads_quick_adsense_input" method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=quads-settings&tab=imexport' ) ); ?>" onsubmit="return confirm('Importing the settings from Quick AdSense will overwrite all your current settings. Are you sure?');">
                         -->
 				<p><input type="hidden" name="quads-action" value="import_quick_adsense" /></p>
 				<p>
 					<?php wp_nonce_field( 'quads_quick_adsense_nonce', 'quads_quick_adsense_nonce' ); ?>
-					<?php submit_button( __( 'Start Import process', 'quick-adsense-reloaded' ), 'primary quads-import-settings', 'submit', false ); ?>
+					<?php submit_button( esc_html__( 'Start Import process', 'quick-adsense-reloaded' ), 'primary quads-import-settings', 'submit', false ); ?>
 				</p>
 			<!--</form>-->
                         <div id="quads-error-details"></div>
@@ -535,26 +545,51 @@ function quads_import_quick_adsense_process() {
 
 	ignore_user_abort( true );
 
-	if ( ! quads_is_func_disabled( 'set_time_limit' ) )
+	if ( ! quads_is_func_disabled( 'set_time_limit' ) ){
+		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 		set_time_limit( 0 );
+	}
         
         
-        $quads_settings          = get_quick_adsense_setting();
+        $quads_settings          = quads_get_quick_adsense_setting();
         $quads_reloaded_settings = get_option('quads_settings');
         
 
         if (update_option('quads_settings', $quads_settings ) ){
-            $message = __('Most of the settings have been sucessfully imported from Quick AdSense <br> but due to some inconsistencies there are still some options which needs your attention and manual adjusting.','quick-adsense-reloaded');
+            $message = esc_html__('Most of the settings have been sucessfully imported from Quick AdSense <br> but due to some inconsistencies there are still some options which needs your attention and manual adjusting.','quick-adsense-reloaded');
             wp_send_json ( $message );
         }
 
-        $message = __('Most of settings have been already imported successfully! (If not we probably have an unknown issue here)', 'quick-adsense-reloaded');
-        //$message = get_quick_adsense_setting();
+        $message = esc_html__('Most of settings have been already imported successfully! (If not we probably have an unknown issue here)', 'quick-adsense-reloaded');
+        //$message = quads_get_quick_adsense_setting();
         wp_send_json ( $message );
 
 }
 //add_action( 'quads_import_quick_adsense', 'quads_import_quick_adsense_process' );
 add_action('wp_ajax_quads_import_quick_adsense', 'quads_import_quick_adsense_process');
+
+/**
+ * Clear all the cache to apply latest changes
+ * 
+ * @return boolean true when it is installed and version matches
+ */
+function quads_clear_cache(){
+
+	check_ajax_referer( 'quads_ajax_nonce', 'nonce' );
+
+	if( ! current_user_can( 'manage_options' ) ) { return false; }
+
+	if ( function_exists( 'rocket_clean_domain' ) ) {
+		rocket_clean_domain();
+	}
+	if ( defined( 'WPCACHEHOME' ) ) {
+		global  $file_prefix;
+		wp_cache_clean_cache( $file_prefix, true );
+	}
+
+}
+add_action('wp_ajax_quads_clear_cache', 'quads_clear_cache');
+
 
 /**
  * Check if Quick AdSense is installed and if version is 1.9.2
@@ -588,7 +623,7 @@ function quads_check_quick_adsense_version(){
  * @since 0.9.0
  * @return array
  */
-function get_quick_adsense_setting() {
+function quads_get_quick_adsense_setting() {
     $amountAds = 10;
     $amountWidgets = 10;
     $settings = array();
@@ -687,7 +722,3 @@ function quads_str_replace_json($search, $replace, $subject){
      
      return quads_object_to_array($stdClass);
 }
-
-
-
-

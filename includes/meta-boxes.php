@@ -13,12 +13,7 @@
 if( !defined( 'ABSPATH' ) )
     exit;
 
-//function quads_load_meta_box () {
 new Quads_Meta_Box();
-//}
-//add_action( 'load-post.php', 		'quads_load_meta_box' );
-//add_action( 'load-post-new.php', 	'quads_load_meta_box' );
-//add_action( 'add_meta_boxes', 'quads_load_meta_box' );
 /**
  * Ads options for a single post
  */
@@ -43,13 +38,27 @@ class Quads_Meta_Box {
 		}
 		add_meta_box(
                 'quads_meta_box',                       // id
-                __('WP QUADS - Hide Ads', 'quick-adsense-reloaded'),     // title
+                esc_html__('WP QUADS - Hide Ads', 'quick-adsense-reloaded'),     // title
                 array($this, 'render_meta_box'),        // render function callback
                 $post_type,                             // post_type
                 'advanced',                               // context
                 'default'                               // priority
         );
     }
+    public function quads_sanitize_array_recursive( $array ) {
+        foreach ( $array as $key => $value ) {
+            $key = sanitize_key( $key );
+            if ( is_array( $value ) ) {
+                $value = $this->quads_sanitize_array_recursive( $value );
+            } else {
+                $value = sanitize_text_field( $value );
+            }
+            $array[$key] = $value;
+        }
+        return $array;
+    }
+
+
 	public function render_meta_box ( $post, $meta_box ) {
 		// Secure the form with nonce field
 		$nonce = wp_nonce_field(
@@ -63,7 +72,7 @@ class Quads_Meta_Box {
 		// on first load, when post meta value is empty, we set defaults based on quicktags in content
 		$visibility_value = wp_parse_args( $visibility_value, quads_get_quicktags_from_content( $post->post_content ) );
 		$quicktags = quads_quicktag_list();
-		echo $nonce;
+		echo $nonce; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --Reason: nonce field is escaped
 		foreach ( $quicktags as $quicktag_id => $quicktag_label ) {
 			$checkbox_name = sprintf( '%s[visibility][%s]', $this->config_key, $quicktag_id );
 			?>
@@ -90,7 +99,8 @@ class Quads_Meta_Box {
         if ($this->is_inline_edit()) {
             return $post_id;
         }
-        $post_type = isset($_POST['post_type']) ? $_POST['post_type'] : null;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing --Reason: Nonce verification is done below
+        $post_type = isset($_POST['post_type']) ? sanitize_text_field( wp_unslash( $_POST['post_type'] ) ) : null;
         // Update options only if they are appliable
         if (!in_array($post_type, $this->get_allowed_post_types())) {
             return $post_id;
@@ -101,10 +111,14 @@ class Quads_Meta_Box {
             return $post_id;
         }
         // Verify nonce
-        if (!check_admin_referer('quads_config', 'quads_config_nonce')) {
-            wp_die(__('Nonce incorrect!', 'quads'));
+        if (!empty($_POST['quads_config']) && !check_admin_referer('quads_config', 'quads_config_nonce')) {
+            wp_die( esc_html__( 'Nonce incorrect!', 'quick-adsense-reloaded' ) );
         }
-        $config = isset($_POST[$this->config_key]) ? $_POST[$this->config_key] : array();
+        $config = array();
+        if( isset( $_POST[ $this->config_key ] ) ){
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized --Reason: Sanitizastion is handled in quads_sanitize_array_recursive function below.
+            $config = $this->quads_sanitize_array_recursive( wp_unslash( $_POST[ $this->config_key ] ) );
+        }
         $visibility_config = isset($config['visibility']) ? $config['visibility'] : array();
         // process visibility config
         // store it in separate meta key
@@ -128,9 +142,11 @@ class Quads_Meta_Box {
 		return defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ? true : false;
 	}
 	protected function is_inline_edit() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing --Reason: This is a dependant function  
 		return isset( $_POST['_inline_edit'] ) ?  true : false;
 	}
 	protected function is_doing_preview () {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing --Reason: This is a dependant function 
 		return !empty( $_POST['wp-preview'] );
 	}
 }

@@ -1,8 +1,8 @@
 <?php
-namespace wpquads;
+namespace quads;
 
 
-use wpquads\ElementsWithOptions;
+use quads\ElementsWithOptions;
 
 /**
  * Class Check
@@ -61,6 +61,6 @@ class Check extends ElementsWithOptions
      */
     public function render()
     {
-        return ($this->renderFile) ? @file_get_contents($this->renderFile) : $this->prepareOutput();
+        return ( $this->renderFile ) ? quads_local_file_get_contents( $this->renderFile ) : $this->prepareOutput();
     }
 }

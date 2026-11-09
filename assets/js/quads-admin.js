@@ -1,13 +1,84 @@
 var strict;
-
+function quads_switch_version(toversion,selector){
+jQuery(selector).attr('onClick', "");
+    var data = {
+        action: 'quads_change_mode',
+        mode: toversion,
+        nonce: quads.nonce,
+    };        
+    jQuery.post(ajaxurl, data, function (resp, status, xhr) {            
+        window.location.href = quads.path + '/wp-admin/admin.php?page=quads-settings';  
+    }).fail(function (xhr) { // Will be executed when $.post() fails
+        quads_show_message('Ajax Error: ' + xhr.status + ' ' + xhr.statusText);            
+    });
+}
 
 jQuery(document).ready(function ($) {
-    
+
+$('a[href$="quads_switch_to_new"]').removeAttr("href").attr('onClick', "quads_switch_version('new',this);");
+$('a[href$="quads_switch_to_old"]').removeAttr("href").attr('onClick', "quads_switch_version('old',this);");
+if($('a[href$="admin.php?page=quads-addons"]')){
+    $('a[href$="admin.php?page=quads-addons"]').css({"color": "#eb3349", "font-size": "bold"});
+}
+
+    $(".quads-send-query").on("click", function(e){
+        e.preventDefault();   
+        var message     = $("#quads_query_message").val();  
+        var email       = $("#quads_query_email").val();  
+        var premium_cus = $("#quads_query_premium_cus").val(); 
+        var wpnonce = quads.nonce;
+        if($.trim(message) !='' && premium_cus && $.trim(email) !='' && quadsIsEmail(email) == true){
+            $.ajax({
+                type: "POST",    
+                url:ajaxurl,                    
+                dataType: "json",
+                data:{action:"quads_send_query_message", premium_cus:premium_cus,message:message,email:email, quads_security_nonce:wpnonce},
+                success:function(response){  
+                    $(".quads_support_div ul").hide();                       
+                    if(response['status'] =='t'){
+                        $(".quads-query-success").show();
+                        $(".quads-query-error").hide();
+                    }else{                                  
+                        $(".quads-query-success").hide();  
+                        $(".quads-query-error").show();
+                    }
+                },
+                error: function(response){                    
+                    console.log(response);
+                }
+            });   
+        }else{
+            if($.trim(message) =='' && premium_cus =='' && $.trim(email) ==''){
+                alert('Please enter the message, email and select customer type');
+            }else{
+                if(premium_cus ==''){
+                    alert('Select Customer type');
+                }
+                if($.trim(message) == ''){
+                    alert('Please enter the message');
+                }
+                if($.trim(email) == ''){
+                    alert('Please enter the email');
+                }
+                if(quadsIsEmail(email) == false){
+                    alert('Please enter a valid email');
+                }
+            }     
+        }                        
+    });
+    function quadsIsEmail(email) {
+        var regex = /^([a-zA-Z0-9_.+-])+\@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+        return regex.test(email);
+    }
     // show / hide helper description
     $('.quads-tooltip').click(function (e) {
-        e.preventDefault();
         var icon = $(this),
                 bubble = $(this).next();
+        if(bubble.html() === undefined){
+            return ;
+        }else{
+            e.preventDefault();
+        }
 
         // Close any that are already open
         $('.quads-tooltip-message').not(bubble).hide();
@@ -36,123 +107,7 @@ jQuery(document).ready(function ($) {
     $('.quads-tooltip-message').click(function (e) {
         e.stopPropagation();
     });
-
-    
-// vi login process
-$("#quads_vi_login_submit").click(function(e){
-e.preventDefault();
-        username = $("#email").val();
-        password = $("#password").val();
-
-        var data = '{"email":"' + username + '", "password":"' + password + '"}';
-
-        $.ajax({
-        type: "POST",
-                //url: "https://dashboard-api-test.vidint.net/v1/api/authenticate",
-                url: quads.vi_login_url,
-                contentType: 'application/json',
-                data: data,
-                statusCode: {
-                        502: function () {
-                        $("#quads_add_err").html("502 Bad Gateway. Contact support[at]vi.ai");
-                        console.log('502 Bad Gateway.');
-                        return false;
-                        },
-                        500: function () {
-                        $("#quads_add_err").html("500 Bad Gateway. Contact support[at]vi.ai");
-                        console.log('500 Bad Gateway.');
-                        return false;
-                        }
-                },
-                success: function(response){
-                        $("#quads_add_err").css('display', 'none', 'important').css('visibility', 'hidden');
-                        $("#quads_add_err").hide();
-                        if (typeof response.data !== 'undefined')    {
-                            $("#quads_add_err").html("We are logging you in");
-                            console.log('We are logging you in' + response);
-                            saveViToken(response.data);
-                }
-                else    {
-                        $("#quads_add_err").html("No valid API response. Can not log you in. Contact support[at]vi.ai");
-                        console.log('no valid api response' + response);
-                }
-                },
-                error: function(response){
-                            // check if xhr.status is defined in $.ajax.statusCode
-                            // if true, return false to stop this function
-                            if (typeof this.statusCode[response.status] != 'undefined') {
-                                return false;
-                            }
-                    
-                    var result = typeof response.responseText !== 'undefined' ? JSON.parse(response.responseText) : '';
-                    $("#quads_add_err").html(result.error.message + ' ' + result.error.description);
-                    $("#quads_add_err").css('display', 'inline', 'important').css('visibility', 'visible');
-                    $("#quads_add_err").show();
-                    $("#quads_add_err").removeClass('quads-spinner');
-                    console.log(result);
-                    //exit;
-                },
-                beforeSend:function()
-                {
-                $("#quads_vi_loading").css('display', 'inline', 'important').css('visibility', 'visible');
-                $("#quads_add_err").show();
-                },
-
-                complete:function()
-                {
-                    $("#quads_vi_loading").css('display', 'none', 'important').css('visibility', 'hidden');
-                }
-
-        });
-        return false;
-        });
-    
-        /**
-         * Save vi token
-         */
-                function saveViToken(token){
-                var data = {
-                        'action': 'quads_save_vi_token',
-                        'token': token
-                };
-                        $.ajax({
-                        type: "POST",
-                                url: ajaxurl,
-                                dataType: "json",
-                                data: data,
-                                //contentType: 'application/json;charset=utf-8',
-                                success: function(response){
-                                //response = JSON.stringify(response);
-                                console.log(response.status);
-
-                                        $("#quads_add_err").css('display', 'none', 'important').css('visibility', 'hidden');
-                                        $("#quads_add_err").hide();
-                                if (typeof response.status != 'undefined' && response.status == 'success')    {
-                                            console.log('Success, login succesfull, token stored' + response);
-                                            window.location.href = quads.path + '/wp-admin/?page=quads-settings&tab=general#quads_settingsvi_header';                                  
-                                            return false;
-                                    }
-                                else    {
-                                            console.log("Can not store token");
-                                            window.location.href = quads.path + '/wp-admin/?page=quads-settings&tab=general#quads_settingsvi_header';
-                                            return false;
-                                    }
-                                },
-                                beforeSend:function()
-                                {
-                                $("#quads_add_err").css('display', 'inline', 'important').css('visibility', 'visible');
-                                        $("#quads_add_err").show();
-                                },
-                                complete:function()
-                                {
-                                $("#quads_add_err").css('display', 'none', 'important').css('visibility', 'hidden');
-                                        $("#quads_add_err").hide();
-                                }
-
-                        });
-                        }
                         
-                            
 
     
     // Remove several unused elements from vi page
@@ -178,23 +133,6 @@ e.preventDefault();
             }
     });
 
-
-
-    
-    
-    // VI signup form
-    $('#quads-vi-signup').click(function(e){
-        e.preventDefault();
-        // scroll to top
-        $(window).scrollTop(0);
-        // hide save button
-        $('#quads-submit-button').hide();
-        $('#quads-vi-signup-fullscreen').fadeIn();
-    });
-    $('#quads-vi-close').click(function(e){
-        e.preventDefault();
-        $('#quads-vi-signup-fullscreen').fadeOut();
-    });
      
     /**
      * General Tab
@@ -221,9 +159,13 @@ e.preventDefault();
      */
     // Check if submit button is visible than stick it to the bottom of the page
     $(window).scroll(function() {
-        
+        if(!$('#quads_settings').length){
+            return true;
+        }
         var elem = '#quads_tab_container .submit';
-        
+        var $myElement = $('#quads_settings'),
+        canUserSeeIt = quadsInViewport($myElement);
+
         if ($(elem).length < 1){
             return;
         }
@@ -231,7 +173,7 @@ e.preventDefault();
         var top_of_element = $(elem).offset().top;
         var bottom_of_element = $(elem).offset().top + $(elem).outerHeight(false);
         var bottom_of_screen = $(window).scrollTop() + $(window).height();
-        if (bottom_of_screen > top_of_element){
+        if (!canUserSeeIt){
             // The element is visible, do something
             $('#quads-submit-button').css('position', 'relative').css('bottom', '20px');
         } else {
@@ -239,6 +181,17 @@ e.preventDefault();
             $('#quads-submit-button').css('position', 'fixed').css('bottom', '20px');
             }
     });
+    function quadsInViewport($ele) {
+    var lBound = $(window).scrollTop(),
+        uBound = lBound + $(window).height(),
+        top = $ele.offset().top,
+        bottom = top + $ele.outerHeight(true);
+
+    return (top > lBound && top < uBound)
+        || (bottom > lBound && bottom < uBound)
+        || (lBound >= top && lBound <= bottom)
+        || (uBound >= top && uBound <= bottom);
+}
     
     // Activate chosen select boxes
 //    $(".quads-chosen-select").chosen({
@@ -308,10 +261,41 @@ e.preventDefault();
         bubble.toggle();
         e.stopPropagation();
     });
-    $('.quads-general-helper').click(function (e) {
+        $(document).on('mouseover', '.quads-general-helper',function (e) {
         e.preventDefault();
         var icon = $(this),
                 bubble = $(this).next();
+
+        // Close any that are already open
+        $('.quads-message').not(bubble).hide();
+
+        var position = icon.position();
+        if (bubble.hasClass('bottom')) {
+            bubble.css({
+                'left': (position.left - bubble.width() / 2) + 'px',
+                'top': (position.top + icon.height() + 9) + 'px'
+            });
+        } else {
+            bubble.css({
+                'left': (position.left + icon.width() + 9) + 'px',
+                'top': (position.top + icon.height() / 2 - 18) + 'px'
+            });
+        }
+
+        bubble.toggle();
+        e.stopPropagation();
+    });
+           $(document).on('mouseout', '.quads-general-helper',function (e) {
+            $('.quads-message').hide();
+            });
+    $(document).on('click', '.quads-general-helper',function (e) {
+        var icon = $(this),
+                bubble = $(this).next();
+        if(bubble.html() === undefined){
+            return ;
+        }else{
+            e.preventDefault();
+        }
 
         // Close any that are already open
         $('.quads-message').not(bubble).hide();
@@ -340,13 +324,9 @@ e.preventDefault();
     $('.quads-message').click(function (e) {
         e.stopPropagation();
     });
-
-/**
- * Save settings via ajax
- */
  
     jQuery('#quads_settings').submit(function() {
-        
+        quads_clear_cache();
         // Check if ad name has been changed and prepare new data for saving
         $('.quads-toogle-title').each(function(){
             $(this).children('input').val($(this).text());
@@ -382,6 +362,17 @@ e.preventDefault();
             return false;
         }
     });
+      function quads_clear_cache(){
+         var data = {
+            action: 'quads_clear_cache',
+            nonce: quads.nonce,
+        };
+        $.post(ajaxurl, data, function (resp, status, xhr) {
+            console.log('success:' + resp + status + xhr);
+        }).fail(function (xhr) { // Will be executed when $.post() fails
+            console.log('error: ' + xhr.statusText);
+        });
+    }
     
     function quads_hide_success_message(){
         setTimeout("jQuery('#quads-save-message').hide()", 1000);
@@ -397,7 +388,7 @@ e.preventDefault();
         var parseResult = quadsParseAdSenseCode(content);
         if (false !== parseResult) {
             console.log(parseResult);
-            setDetailsFromAdCode(parseResult);
+            quadsSetDetailsFromAdCode(parseResult);
         }else{
             $('#quads-msg').html('Can not parse AdSense Code. Is the code valid?');
             $('#quads-msg').show();
@@ -412,7 +403,7 @@ e.preventDefault();
      * @param2 string id of the parent container
      * @returns false
      */
-    function setDetailsFromAdCode(GoogleAd) {
+    function quadsSetDetailsFromAdCode(GoogleAd) {
 
         var containerID = $('#quads-adsense-id').val();
 
@@ -498,26 +489,26 @@ e.preventDefault();
             console.log('syncronous code');
 
             // Ad Slot ID
-            GoogleAd.slotId = get_google_ad_slot(content);
+            GoogleAd.slotId = quads_get_google_ad_slot(content);
             
-            console.log(get_google_ad_slot(content));
-            console.log(get_google_ad_client(content));
-            console.log(get_google_ad_height(content));
-            console.log(get_google_ad_width(content));
+            console.log(quads_get_google_ad_slot(content));
+            console.log(quads_get_google_ad_client(content));
+            console.log(quads_get_google_ad_height(content));
+            console.log(quads_get_google_ad_width(content));
 
-            if (!quadsIsEmpty(get_google_ad_client(content))) {
+            if (!quadsIsEmpty(quads_get_google_ad_client(content))) {
                 // Ad Publisher ID
-                GoogleAd.pubId = 'ca-pub-' + get_google_ad_client(content);
+                GoogleAd.pubId = 'ca-pub-' + quads_get_google_ad_client(content);
             }else{
                 return false;
             }
 
             if (!quadsIsEmpty(GoogleAd.slotId) && !quadsIsEmpty(GoogleAd.pubId)) {
 
-                if (!quadsIsEmpty(get_google_ad_width(content))) {
+                if (!quadsIsEmpty(quads_get_google_ad_width(content))) {
                     GoogleAd.type = 'normal';
-                    GoogleAd.width = get_google_ad_width(content);
-                    GoogleAd.height = get_google_ad_height(content);
+                    GoogleAd.width = quads_get_google_ad_width(content);
+                    GoogleAd.height = quads_get_google_ad_height(content);
                     return GoogleAd;
                 }
             }
@@ -527,7 +518,7 @@ e.preventDefault();
         return false;
     }
 
-    function get_google_ad_slot(content) {
+    function quads_get_google_ad_slot(content) {
         const regex = /google_ad_slot\s*=\s*"(\d*)";/g;
         const str = content;
         var m;
@@ -548,7 +539,7 @@ e.preventDefault();
         }
         return result;
     }
-    function get_google_ad_client(content) {
+    function quads_get_google_ad_client(content) {
         const regex = /google_ad_client\s*=\s*"ca-pub-(\d*)";/g;
         const str = content;
         var m;
@@ -569,7 +560,7 @@ e.preventDefault();
         }
         return result;
     }
-    function get_google_ad_width(content) {
+    function quads_get_google_ad_width(content) {
         const regex = /google_ad_width\s*=\s*(\d*);/g;
         const str = content;
         var m;
@@ -590,7 +581,7 @@ e.preventDefault();
         }
         return result;
     }
-    function get_google_ad_height(content) {
+    function quads_get_google_ad_height(content) {
         const regex = /google_ad_height\s*=\s*(\d*);/g;
         const str = content;
         var m;
@@ -850,7 +841,7 @@ e.preventDefault();
             }
             p = setTimeout(n, $.fn[c].delay)
         }
-        $.browser.msie && !d && (function () {
+        !d && (function () {
             var q, r;
             j.start = function () {
                 if (!q) {
@@ -925,7 +916,7 @@ e.preventDefault();
             f.getTabs();
             b();
             g();
-            w();
+            // w();
             n();
             c();
             q.attr("data-easytabs", true)

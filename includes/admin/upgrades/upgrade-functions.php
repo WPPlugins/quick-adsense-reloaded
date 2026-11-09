@@ -28,8 +28,6 @@ function quads_do_automatic_upgrades() {
     // Previous version
     $previous_version = get_option( 'quads_version_upgraded_from' );
     
-    quads_set_vi_ab_variant();
-    
 
 //    if( version_compare( $quads_version, '1.2.5', '<' ) ) {
 //        quads_store_adsense_args();
@@ -60,12 +58,6 @@ function quads_do_automatic_upgrades() {
       update_option( 'quads_version', preg_replace( '/[^0-9.].*/', '', QUADS_VERSION ) );
     }
     
-    // Install vi api settings
-    if (false === get_option('quads_vi_settings')){
-        global $quads;
-        $quads->vi->setSettings();
-    }
-    
 }
 add_action( 'admin_init', 'quads_do_automatic_upgrades' );
 
@@ -78,9 +70,14 @@ function quads_update_settings_1_5_3(){
 
    // Do not update - we already did it
    if (isset($settings['ads'])){
-      //wp_die('test');
       return false;
    }
+   // Do not update - no data available
+   if (false == $settings){
+      return false;
+   }
+   
+   
 
    foreach ( $settings as $key => $value ) {
       
@@ -149,8 +146,6 @@ function quads_update_settings_1_5_3(){
       update_option('quads_settings_1_5_2', $settings);
    }
    update_option('quads_settings', $new);
-   //wp_die(var_dump($new));
-   //wp_die(var_dump($settings));
 }
 
 /**
@@ -200,7 +195,6 @@ function quads_change_widget_values() {
     }
 
     update_option( 'quads_settings', $new );
-    //wp_die('<pre>' . var_dump($new));
 }
 
 /**
@@ -260,26 +254,4 @@ function quads_import_post_type_settings(){
         // do nothing
     }
     update_option('quads_settings', $quads_options);
-}
-
-
-/**
- * Store randomly a value which is used for simple 50/50 A/B Testing of different things
- * @return string
- */
-function quads_set_vi_ab_variant() {
-    $quads_vi_variant = get_option('quads_vi_variant');
-        
-    if ($quads_vi_variant && !empty($quads_vi_variant)) {
-        return $quads_vi_variant;
-    }
-
-    $strings = array(
-        'a',
-        'b',
-    );
-    $key = array_rand($strings);
-    
-    update_option('quads_vi_variant', $strings[$key]);
-    return $strings[$key];
 }

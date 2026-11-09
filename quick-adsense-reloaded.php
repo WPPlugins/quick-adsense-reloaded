@@ -1,15 +1,15 @@
 <?php
-
 /**
- * Plugin Name: AdSense Integration WP QUADS
+ * Plugin Name: Quads Ads Manager for Google AdSense
  * Plugin URI: https://wordpress.org/plugins/quick-adsense-reloaded/
  * Description: Insert Google AdSense and other ad formats fully automatic into your website
- * Author: Rene Hermenau, WP-Staging
+ * Author: WP Quads
  * Author URI: https://wordpress.org/plugins/quick-adsense-reloaded/
- * Version: 1.7.2
+ * Version: 3.0.6
  * Text Domain: quick-adsense-reloaded
- * Domain Path: languages
+ * Domain Path: /languages
  * Credits: WP QUADS - Quick AdSense Reloaded is a fork of Quick AdSense
+ * License: GPL2
  *
  * WP QUADS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,13 +29,16 @@
  * @author René Hermenau
  * @version 0.9.0
  */
+
+
 // Exit if accessed directly
 if( !defined( 'ABSPATH' ) )
    exit;
 
+
 // Plugin version
 if( !defined( 'QUADS_VERSION' ) ) {
-   define( 'QUADS_VERSION', '1.7.2' );
+  define( 'QUADS_VERSION', '3.0.6' );
 }
 
 // Plugin name
@@ -54,13 +57,15 @@ if( !class_exists( 'QUADS_Utils' ) ) {
 }
 
 // Define some globals
-$visibleContentAds = 0; // Amount of ads which are shown
-$visibleShortcodeAds = 0; // Number of active ads which are shown via shortcodes
-$visibleContentAdsGlobal = 0; // Number of active ads which are shown in the_content
-$ad_count_custom = 0; // Number of active custom ads which are shown on the site
-$ad_count_widget = 0; // Number of active ads in widgets
-$AdsId = array(); // Array of active ad id's
-$maxWidgets = 10; // number of widgets
+$quads_visibleContentAds = 0; // Amount of ads which are shown
+$quads_visibleShortcodeAds = 0; // Number of active ads which are shown via shortcodes
+$quads_visibleContentAdsGlobal = 0; // Number of active ads which are shown in the_content
+$quads_ad_count_custom = 0; // Number of active custom ads which are shown on the site
+$quads_ad_count_widget = 0; // Number of active ads in widgets
+$quads_AdsId = array(); // Array of active ad id's
+$quads_maxWidgets = 10; // number of widgets
+$quads_shortcode_ids=array(); // array of active shortcode ids (new mode)
+$quads_total_ads=0; // Total ads to display (new mode)
 
 
 if( !class_exists( 'QuickAdsenseReloaded' ) ) :
@@ -88,17 +93,21 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
       public $html;
 
       /* QUADS LOGGER Class
-       * 
+       *
        */
       public $logger;
-      
+
       /**
        * Public vi class
        */
       public $vi;
       
-      public function __construct() {
+      public $adsense;
 
+      public function __construct() {
+        
+        
+        
       }
 
       /**
@@ -112,7 +121,6 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        * @static var array $instance
        * @uses QuickAdsenseReloaded::setup_constants() Setup the constants needed
        * @uses QuickAdsenseReloaded::includes() Include the required files
-       * @uses QuickAdsenseReloaded::load_textdomain() load the language files
        * @see QUADS()
        * @return The one true QuickAdsenseReloaded
        */
@@ -121,12 +129,10 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             self::$instance = new QuickAdsenseReloaded;
             self::$instance->setup_constants();
             self::$instance->includes();
-            self::$instance->load_textdomain();
             self::$instance->load_hooks();
-            self::$instance->logger = new quadsLogger( "quick_adsense_log_" . date( "Y-m-d" ) . ".log", quadsLogger::INFO );
+            self::$instance->logger = new quadsLogger( "quick_adsense_log_" . gmdate( "Y-m-d" ) . ".log", quadsLogger::INFO );
             self::$instance->html = new QUADS_HTML_Elements();
-            self::$instance->vi = new wpquads\vi();
-            self::$instance->adsense = new wpquads\adsense(get_option('quads_settings'));
+            self::$instance->adsense = new quads\adsense(get_option('quads_settings'));
          }
          return self::$instance;
       }
@@ -143,7 +149,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        */
       public function __clone() {
          // Cloning instances of the class is forbidden
-         _doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'QUADS' ), '1.0' );
+         _doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'quick-adsense-reloaded' ), '1.0' );
       }
 
       /**
@@ -155,7 +161,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        */
       public function __wakeup() {
          // Unserializing instances of the class is forbidden
-         _doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'QUADS' ), '1.0' );
+         _doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'quick-adsense-reloaded' ), '1.0' );
       }
 
       /**
@@ -192,16 +198,35 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        * @return void
        */
       private function includes() {
-         global $quads_options;
+         global $quads_options, $quads_mode,$quads_permissions;
+
+         $quads_mode = get_option('quads-mode');
 
          require_once QUADS_PLUGIN_DIR . 'includes/admin/settings/register-settings.php';
          $quads_options = quads_get_settings();
+
          
+         $permissions = "manage_options";
+         if(isset($quads_options['RoleBasedAccess'])){
+            $user = wp_get_current_user();
+            $rolename = $quads_options['RoleBasedAccess'];
+            $rolename= array_map(function($x){ return $x['value']; }, $rolename);
+            if( in_array( 'administrator', $user->roles ) ) {
+               $permissions = "manage_options";
+            }elseif( in_array( 'editor', $user->roles ) && in_array('editor', $rolename) ){
+               $permissions = 'edit_pages';
+            }elseif( in_array( 'author', $user->roles ) && in_array('author', $rolename)){
+               $permissions = 'edit_posts';
+            }
+            if (class_exists('WPSEO_Options') && in_array( 'wpseo_manager', $user->roles ) && in_array('wpseo_manager', $rolename)) {
+               $permissions = 'edit_pages'; 
+            }
+         }
+         $quads_permissions =$permissions;
          require_once QUADS_PLUGIN_DIR . 'includes/post_types.php';
          require_once QUADS_PLUGIN_DIR . 'includes/user_roles.php';
          require_once QUADS_PLUGIN_DIR . 'includes/widgets.php';
          require_once QUADS_PLUGIN_DIR . 'includes/template-functions.php';
-         require_once QUADS_PLUGIN_DIR . 'includes/class-quads-license-handler.php';
          require_once QUADS_PLUGIN_DIR . 'includes/logger.php';
          require_once QUADS_PLUGIN_DIR . 'includes/class-quads-html-elements.php';
          require_once QUADS_PLUGIN_DIR . 'includes/shortcodes.php';
@@ -213,13 +238,27 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
          require_once QUADS_PLUGIN_DIR . 'includes/conditions.php';
          require_once QUADS_PLUGIN_DIR . 'includes/frontend-checks.php';
          require_once QUADS_PLUGIN_DIR . 'includes/Cron/Cron.php';
-         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/conditions.php';
-         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/vi.php';
-         require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/render.php';
          require_once QUADS_PLUGIN_DIR . 'includes/vendor/google/adsense.php';
          require_once QUADS_PLUGIN_DIR . 'includes/class-template.php';
-         require_once QUADS_PLUGIN_DIR . 'includes/admin/adsTxt.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/admin/class-quads-ads-txt.php';
+        require_once QUADS_PLUGIN_DIR . 'includes/elementor/widget.php';
+        require_once QUADS_PLUGIN_DIR . 'includes/amp-condition-display.php';
+         require_once QUADS_PLUGIN_DIR . 'includes/ad-selling-helper.php';
+        
+      quads_check_for_newinstall();
 
+      if(isset($quads_options['report_logging']) && $quads_options['report_logging'] == 'improved_v2'){
+         require_once QUADS_PLUGIN_DIR . 'includes/reports/commonV2.php'; 
+      }else{
+         require_once QUADS_PLUGIN_DIR . 'includes/reports/common.php';
+      }        
+      //Add reports
+         if((isset($quads_options['ad_performance_tracking']) && $quads_options['ad_performance_tracking']) || isset($quads_options['ad_log']) && $quads_options['ad_log'] ){
+               require_once QUADS_PLUGIN_DIR . 'includes/reports/analyticsV2.php';
+         }
+        if ( function_exists('has_blocks')) {
+            require_once QUADS_PLUGIN_DIR . 'includes/gutenberg/src/init.php';
+        }
 
          if( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
             require_once QUADS_PLUGIN_DIR . 'includes/admin/add-ons.php';
@@ -237,27 +276,31 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             require_once QUADS_PLUGIN_DIR . 'includes/admin/upgrades/upgrade-functions.php';
             require_once QUADS_PLUGIN_DIR . 'includes/Forms/Form.php';
             require_once QUADS_PLUGIN_DIR . 'includes/Autoloader.php';
-            require_once QUADS_PLUGIN_DIR . 'includes/vendor/vi/views/Forms/adSettings.php';
             $this->registerNamespaces();
 
          }
+
+         //Includes new files
+         require_once QUADS_PLUGIN_DIR . '/admin/includes/setup.php';
+         require_once QUADS_PLUGIN_DIR . '/admin/includes/rest-api.php';
+         require_once QUADS_PLUGIN_DIR . '/admin/includes/common-functions.php';
+         require_once QUADS_PLUGIN_DIR . '/admin/includes/widget.php';
+
       }
-      
+
    /**
     * Register used namespaces
     */
    private function registerNamespaces() {
-      $autoloader = new wpquads\Autoloader();
+      $autoloader = new quads\Autoloader();
 
       // Autoloader
       $autoloader->registerNamespaces( array(
-          "wpquads" => array( 
+          "quads" => array(
               QUADS_PLUGIN_DIR,
               QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms',
               QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . 'Elements',
               QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . 'Elements' . DIRECTORY_SEPARATOR . 'Interfaces',
-              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'vi',
-              QUADS_PLUGIN_DIR . 'includes' . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'vi' . DIRECTORY_SEPARATOR . 'views',
               )
       ) );
 
@@ -265,68 +308,18 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
       // Register namespaces
       $autoloader->register();
    }
-   
-      /**
-    * Set a variable to DI with given name
-    * @param string $name
-    * @param mixed $variable
-    * @return $this
-    */
-//   public function set( $name, $variable ) {
-//      // It is a function
-//      if( is_callable( $variable ) )
-//         $variable = $variable();
-//
-//      // Add it to services
-//      $this->services[$name] = $variable;
-//
-//      return $this;
-//   }
-      
+
+
 
       public function load_hooks() {
-         if( is_admin() && quads_is_plugins_page() ) {
             add_filter( 'admin_footer', 'quads_add_deactivation_feedback_modal' );
-         }
-      }
-
-      /**
-       * Loads the plugin language files
-       *
-       * @access public
-       * @since 1.0
-       * @return void
-       */
-      public function load_textdomain() {
-         // Set filter for plugin's languages directory
-         $quads_lang_dir = dirname( plugin_basename( QUADS_PLUGIN_FILE ) ) . '/languages/';
-         $quads_lang_dir = apply_filters( 'quads_languages_directory', $quads_lang_dir );
-
-         // Traditional WordPress plugin locale filter
-         $locale = apply_filters( 'plugin_locale', get_locale(), 'quick-adsense-reloaded' );
-         $mofile = sprintf( '%1$s-%2$s.mo', 'quick-adsense-reloaded', $locale );
-
-         // Setup paths to current locale file
-         $mofile_local = $quads_lang_dir . $mofile;
-         $mofile_global = WP_LANG_DIR . '/quads/' . $mofile;
-         //echo $mofile_local;
-         if( file_exists( $mofile_global ) ) {
-            // Look in global /wp-content/languages/quads folder
-            load_textdomain( 'quick-adsense-reloaded', $mofile_global );
-         } elseif( file_exists( $mofile_local ) ) {
-            // Look in local /wp-content/plugins/quick-adsense-reloaded/languages/ folder
-            load_textdomain( 'quick-adsense-reloaded', $mofile_local );
-         } else {
-            // Load the default language files
-            load_plugin_textdomain( 'quick-adsense-reloaded', false, $quads_lang_dir );
-         }
       }
 
       /*
-       * Activation function fires when the plugin is activated.  
+       * Activation function fires when the plugin is activated.
        * Checks first if multisite is enabled
        * @since 1.0.0
-       * 
+       *
        */
 
       public static function activation( $networkwide ) {
@@ -337,7 +330,7 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             if( $networkwide ) {
                $old_blog = $wpdb->blogid;
                // Get all blog ids
-               $blogids = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" );
+               $blog_ids = get_sites();
                foreach ( $blogids as $blog_id ) {
                   switch_to_blog( $blog_id );
                   QuickAdsenseReloaded::during_activation();
@@ -358,14 +351,11 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
        * @return void
        */
       public static function during_activation() {
-         
-         // Add cron event   
+
+         // Add cron event
          require_once plugin_dir_path( __FILE__ ) . 'includes/Cron/Cron.php';
          $cron = new quadsCron();
          $cron->schedule_event();
-         
-         // Create vi api endpints and settings
-         self::instance()->vi->setSettings();
 
          // Add Upgraded From Option
          $current_version = get_option( 'quads_version' );
@@ -382,27 +372,28 @@ if( !class_exists( 'QuickAdsenseReloaded' ) ) :
             $quads_options['visibility']['AppArch'] = "1";
             $quads_options['visibility']['AppTags'] = "1";
             $quads_options['quicktags']['QckTags'] = "1";
-
+            $quads_options['reports_settings'] = "1";
+            add_option('quads-mode','new');
             update_option( 'quads_settings', $quads_options );
          }
 
          // Update the current version
          //update_option( 'quads_version', QUADS_VERSION );
          // Add plugin installation date and variable for rating div
-         add_option( 'quads_install_date', date( 'Y-m-d h:i:s' ) );
+         add_option( 'quads_install_date', gmdate( 'Y-m-d h:i:s' ) );
          add_option( 'quads_rating_div', 'no' );
          add_option( 'quads_show_theme_notice', 'yes' );
 
          // Add the transient to redirect (not for multisites)
          set_transient( 'quads_activation_redirect', true, 3600 );
       }
-      
+
       /**
        * Get all wp quads settings
        * @return array
        */
       private function startAdsense(){
-          new wpquads\adsense(get_option( 'quads_settings' ));
+          new quads\adsense(get_option( 'quads_settings' ));
       }
 
    }
@@ -466,7 +457,7 @@ function quads_is_pro_active() {
 
 /**
  * Check if advanced settings are available
- * 
+ *
  * @return boolean
  */
 function quads_is_advanced() {
@@ -480,7 +471,7 @@ function quads_is_advanced() {
 
 /**
  * Check if wp quads pro is active and installed
- * 
+ *
  * @deprecated since version 1.3.0
  * @return boolean
  */
@@ -492,6 +483,137 @@ function quads_is_active_deprecated() {
    if( is_plugin_active( $plugin ) ) {
       return true;
    }
+ }
 
-   return false;
+/**
+ * Create a MU plugin to remove unused shortcode when plugin is removed.
+ *
+ * @since 1.8.12
+ */
+add_action( 'update_option_quads_settings', 'quads_remove_shortcode', 10, 3 );
+
+function quads_remove_shortcode( $old_value, $new_value, $option ) {
+
+    $mu_plugin_dir  = trailingslashit( WPMU_PLUGIN_DIR );
+    $target_file    = $mu_plugin_dir . 'quads_remove_shortcode.php';
+    $source_file    = plugin_dir_path( __FILE__ ) . 'includes/mu-plugin/quads_remove_shortcode.php';
+
+    // Load WP filesystem
+    if ( ! function_exists( 'WP_Filesystem' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+    }
+
+    WP_Filesystem();
+    global $wp_filesystem;
+
+    if ( ! $wp_filesystem ) {
+        return;
+    }
+
+    // Ensure MU plugin directory exists
+    if ( ! $wp_filesystem->is_dir( $mu_plugin_dir ) ) {
+        $wp_filesystem->mkdir( $mu_plugin_dir );
+    }
+
+    if ( isset( $new_value['hide_add_on_disableplugin'] ) ) {
+
+        // Validate source file
+        if ( ! $wp_filesystem->exists( $source_file ) ) {
+            return;
+        }
+
+        // Copy file only if it doesn't already exist
+        if ( ! $wp_filesystem->exists( $target_file ) ) {
+            $contents = $wp_filesystem->get_contents( $source_file );
+
+            if ( false !== $contents ) {
+                $wp_filesystem->put_contents(
+                    $target_file,
+                    $contents,
+                    FS_CHMOD_FILE
+                );
+            }
+        }
+
+    } else {
+
+        // Safely delete file if it exists
+        if ( $wp_filesystem->exists( $target_file ) ) {
+            $wp_filesystem->delete( $target_file );
+        }
+    }
+}
+
+if (QUADS_VERSION >= '2.0.28' && quads_is_pro_active() ) {
+         $quads_settings = get_option('quads_settings');    
+         if (isset($quads_settings['quads_wp_quads_pro_license_key']) && strpos($quads_settings['quads_wp_quads_pro_license_key'], '****************') !== false) {
+       $quads_settings['quads_wp_quads_pro_license_key'] = '';
+       update_option( 'quads_settings', $quads_settings );
+       delete_option( 'quads_wp_quads_pro_license_active' );
+    }
+ }
+      
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended --Reason: We are just checking in if condition, not storing any data.
+if( function_exists('quads_is_pro_active') && quads_is_pro_active() && isset( $_GET["page"] ) && !empty( $_GET ) && $_GET["page"] == 'quads-settings' && isset($_GET["tab"]) && $_GET["tab"] == 'licenses' ){
+    $quads_license = get_option( 'quads_wp_quads_pro_license_active' );
+    if( !empty( $quads_license ) && is_object( $quads_license ) && $quads_license->license == 'valid' ) {
+      add_action('plugins_loaded','quads_settings_update_title');
+    }
+  }
+
+function quads_settings_update_title(){
+  add_filter('quads_settings_licenses','quads_settings_update_license_t_name',99,1);
+}
+
+function quads_settings_update_license_t_name($q_array){
+  $q_array['licenses_header']['name'] = '';
+  return $q_array;
+}
+
+function quads_check_for_newinstall(){
+   global $quads_options,$wpdb;            
+   $quads_install_date = get_option('quads_install_date',false);
+   $quads_install_date_flag = get_option('quads_install_date_flag',false);
+   if($quads_install_date && !$quads_install_date_flag){
+      $quads_today = gmdate('Y-m-d');
+      if($quads_install_date){
+         $quads_install_date = gmdate('Y-m-d',strtotime($quads_install_date));
+      }
+      if($quads_install_date == $quads_today){
+         update_option('quads_install_date_flag',true);
+         $quads_options['report_logging'] = 'improved_v2';
+         $quads_options['logging_toggle'] = 'off';
+         update_option('quads_settings',$quads_options);
+         update_option('quads_v2_db_no_import',true);
+         
+      }
+   }
+}
+
+/**
+ * Load local files and return file contents
+ * @param $file_path String
+ * @return file contents
+ * @since 2.0.85
+ * */
+function quads_local_file_get_contents( $file_path ){
+
+   $file_safe =   '';
+
+    // Include WordPress Filesystem API
+    if ( ! function_exists( 'WP_Filesystem' ) ) {
+        require_once( ABSPATH . 'wp-admin/includes/file.php' );
+    }
+
+    // Initialize the API
+    global $wp_filesystem;
+    if ( ! WP_Filesystem() ) {
+        return $file_safe;
+    }
+    // Check if the file exists
+    if ( $wp_filesystem->exists( $file_path ) ) {
+        // Read the file content
+        $file_safe = $wp_filesystem->get_contents( $file_path );
+        return $file_safe;
+    }
 }

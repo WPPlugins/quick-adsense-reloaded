@@ -10,8 +10,9 @@
  * @since       1.0.0
  */
 // Exit if accessed directly
-if( !defined( 'WP_UNINSTALL_PLUGIN' ) )
-   exit;
+if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+    exit;
+}
 
 /**
  * Get an option
@@ -32,6 +33,7 @@ if( quads_get_option_uninstall( 'uninstall_on_delete' ) ) {
    /** Delete all the Plugin Options */
    delete_option( 'quads_settings' );
    delete_option( 'quads_install_date' );
+   delete_option( 'quads_install_date_flag' );
    delete_option( 'quads_rating_div' );
    delete_option( 'quads_version' );
    delete_option( 'quads_version_upgraded_from' );
@@ -39,6 +41,7 @@ if( quads_get_option_uninstall( 'uninstall_on_delete' ) ) {
    delete_option( 'quads_show_update_notice' );
    delete_option( 'quads_settings_1_5_2' );
    delete_option( 'quads_show_update_notice_1_5_2' );
+   delete_option( 'quads_v2_db_no_import' );
    
    /**
     * Delete all vi settings
@@ -59,4 +62,17 @@ if( quads_get_option_uninstall( 'uninstall_on_delete' ) ) {
    // Delete transients
    delete_transient( 'quads_check_theme' );
    delete_transient( 'quads_activation_redirect' );
+   delete_option( 'quads-mode' );
+   delete_option( 'quads_version' );
+   delete_option( 'quads_wp_quads_pro_license_active' );
+   delete_option( 'quads_vi_variant' );
+
+  $quads_arg  = array();
+  $quads_arg['post_type']      = 'quads-ads';
+  $quads_arg['posts_per_page'] = -1;  
+  $quads_arg['post_status']    = array('publish', 'draft');   
+  $quads_allposts= get_posts( $quads_arg );
+  foreach ($quads_allposts as $quads_eachpost) {
+  wp_delete_post( $quads_eachpost->ID, true );
+  }
 }

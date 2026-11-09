@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 /**
 * Simple Logger Class
 *
@@ -10,48 +11,53 @@
 *
 **/
 class quadsLogger {
-  var $file, $path, $level, $stream;
+  public $file;
+	public $path;
+	public $level;
+	public $stream;
+	private $folder;
+
   const INFO  = 4;
   const DEBUG = 3;
   const WARN  = 2;
   const ERROR = 1;
   const FATAL = 0;
   
-	function __construct($file, $level)
+	public function __construct($file, $level)
 	{
 		$this->file = $file;
 		$this->level = $level;
 		$this->path = QUADS_PLUGIN_DIR . "logs/$this->file";
-                $this->folder = QUADS_PLUGIN_DIR . "logs";
+        $this->folder = QUADS_PLUGIN_DIR . "logs";
 		$this->start();
 	}
 	
-	function info($string)
+	public function info($string)
 	{
 	  return $this->check_level(self::INFO) ? true : $this->log($string);
 	}
 	
-	function warn($string)
+	public function warn($string)
 	{
 	  return $this->check_level(self::WARN) ? true : $this->log($string);
 	}
 	
-	function debug($string)
+	public function debug($string)
 	{
 	  return $this->check_level(self::DEBUG) ? true : $this->log($string);
 	}
 	
-	function error($string)
+	public function error($string)
 	{
 	  return $this->check_level(self::ERROR) ? true : $this->log($string);
 	}
 	
-	function fatal($string)
+	public function fatal($string)
 	{
 	  return $this->check_level(self::FATAL) ? true : $this->log($string);
 	}
 	
-	function clear()
+	public function clear()
 	{
 	  $this->close();
 	  $this->open("w");
@@ -71,13 +77,14 @@ class quadsLogger {
           global $quads_options;  
           $enabled = isset($quads_options['debug_mode']) ? $quads_options['debug_mode'] : false;
           if ($enabled)
-	  $this->write("[". date('l jS F Y : h:i:sa') . "] ". $string . "\r\n");
+	  $this->write("[". gmdate('l jS F Y : h:i:sa') . "] ". $string . "\r\n");
           
           return false;
 	}
   
 	private function write($string)
 	{
+	  // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 	  return fwrite($this->stream, $string);
 	}
   
@@ -101,6 +108,7 @@ class quadsLogger {
          */
         
         function checkDir(){
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
             $writable = is_writable($this->folder);
             if ($writable)
                 return true;
@@ -114,16 +122,18 @@ class quadsLogger {
          */
 	private function open($mode="a")
 	{
-          if ($this->checkDir())   
-	  return $this->stream = fopen($this->path, $mode);
+          if ($this->checkDir())  {
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+			  return $this->stream = fopen($this->path, $mode);
+			} 
           //or die("Cannot write to file '$this->path', please ensure '$this->path' is writable.");
 	}
 	
 	private function close()
 	{
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	  return fclose($this->stream);
 	}
 	
 }
-
 ?>
